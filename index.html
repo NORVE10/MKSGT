@@ -520,6 +520,9 @@ svg { display: block; }
 .t-item p { margin: 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .t-item small { display: block; font-size: 12px; color: var(--ink-3); }
 .t-noteform { display: grid; gap: 8px; }
+.vis-choice { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-2); }
+.vis-choice input { width: 18px; height: 18px; accent-color: var(--bronze); }
+.vis { flex: none; border: 0; background: none; cursor: pointer; font: 600 13px var(--font); color: var(--bronze); padding: 4px 2px; }
 .del { flex: none; border: 0; background: none; cursor: pointer; font: 600 13px var(--font); color: var(--warn); padding: 4px 2px; }
 .replay { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #FFFDF9; box-shadow: inset 0 0 0 1px var(--line); }
 .rp-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
@@ -695,7 +698,7 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
       <div class="head">
         <div>
           <h2 id="ranks-h">Top rated.</h2>
-          <p>Readers rate each published essay from one to five stars.</p>
+          <p>Readers rate the published essays from one to five stars. You can rate as many essays as you like.</p>
         </div>
       </div>
       <ol class="rank-list" id="rank-list"></ol>
@@ -1038,7 +1041,7 @@ panel.addEventListener("pointercancel", () => { swipe = null; });
 /* ---------- Writing, ratings and comments (stored in Supabase) ---------- */
 const API = "https://guejjawrdxkwprdubbco.supabase.co/rest/v1/rpc/";
 const API_KEY = "sb_publishable_7U36AWNFa2TECU8lA1rIQA__vOw249O";
-const MIN_WORDS = 200, MAX_WORDS = 300;
+const MIN_WORDS = 200;
 const BIG_INSERT = 30;            // more characters than this arriving at once counts as a paste
 
 async function rpc(fn, args = {}, keepalive = false) {
@@ -1075,8 +1078,7 @@ const ERR = {
   bad_code: "That code isn't right. Check it and try again.",
   locked: "Writing is closed by the teacher.",
   submitted: "This essay has already been submitted.",
-  too_short: `Your essay needs at least ${MIN_WORDS} words.`,
-  too_many_words: `The limit is ${MAX_WORDS} words.`,
+  too_short: `Your essay needs at least ${MIN_WORDS} words. This change isn't saved yet.`,
   too_long: "This essay is too long to save.",
   not_published: "This essay isn't published yet.",
   slow_down: "Please wait a few seconds before posting again.",
@@ -1109,7 +1111,7 @@ function renderBadges() {
     if (e.status === "submitted") published++;
     b.hidden = false;
     b.className = "badge " + e.status;
-    b.textContent = e.status === "submitted" ? (e.votes ? `★ ${(+e.stars).toFixed(1)}` : "Published") : "Writing…";
+    b.textContent = e.status === "submitted" ? (e.votes ? `★ ${(+e.stars).toFixed(1)} · ${e.votes}` : "Published") : "Writing…";
   });
   document.querySelector(".topics .count").textContent = `${published} of ${TOPICS.length} published`;
 }
@@ -1138,8 +1140,8 @@ function renderSheet(t) {
       <div class="essay">
         <span class="pill pub"><i></i>Published${e.submitted_at ? " " + esc(fmtDate(e.submitted_at)) : ""} · ${e.words} words</span>
         <div class="essay-text">${paras(e.body || "")}</div>
-        <div id="notes-slot"></div>
-        <button class="linkbtn" type="button" data-act="notes">Are you the writer? See your teacher's notes</button>
+        ${e.notes && e.notes.length ? notesHTML(e.notes, "Teacher's comments") : ""}
+        ${locked ? "" : `<button class="linkbtn" type="button" data-act="write">Are you the writer? Edit your essay</button>`}
         <div id="code-slot"></div>
       </div>`;
     renderSocial(t, e);
@@ -1178,14 +1180,7 @@ async function openWithCode(t, code, purpose, form) {
     const d = await rpc("student_open", { p_slug: t.slug, p_code: code });
     session.set("mksgt-code-" + t.slug, code);
     if (current !== t) return;
-    if (purpose === "notes" || d.submitted) {
-      if (d.submitted && purpose !== "notes") { await loadFeed(); }
-      const slot = document.getElementById("notes-slot");
-      if (slot) slot.innerHTML = d.notes.length ? notesHTML(d.notes) : `<p class="muted">Your teacher hasn't left notes yet.</p>`;
-      const cs = document.getElementById("code-slot"); if (cs) cs.innerHTML = "";
-      return;
-    }
-    ed = { slug: t.slug, code, last: d.body || "", keys: 0, dels: 0, paste: 0, ms: 0, events: [],
+    ed = { submitted: !!d.submitted, slug: t.slug, code, last: d.body || "", keys: 0, dels: 0, paste: 0, ms: 0, events: [],
            lastInput: 0, timer: 0, firstDirty: 0, saving: false, dirty: false, notes: d.notes || [] };
     renderSheet(t);
   } catch (e) {
@@ -1195,7 +1190,7 @@ async function openWithCode(t, code, purpose, form) {
   }
 }
 
-const notesHTML = notes => `<div class="notes"><h4>Teacher's notes</h4>${notes.map(n =>
+const notesHTML = (notes, title = "Teacher's notes") => `<div class="notes"><h4>${title}</h4>${notes.map(n =>
   `<div class="note"><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))}</small></div>`).join("")}</div>`;
 
 /* ----- Editor: typing only ----- */
@@ -1204,19 +1199,19 @@ function renderEditor(t) {
     <div class="editor">
       ${ed.notes.length ? notesHTML(ed.notes) : ""}
       <div class="ed-head">
-        <span class="pill"><i></i>Writing as ${esc(t.name)}</span>
+        <span class="pill"><i></i>${ed.submitted ? "Published · editing" : "Writing as " + esc(t.name)}</span>
         <span class="save-state" id="save-state">Saved</span>
       </div>
       <textarea id="ed" class="ed-area" aria-label="Your essay about ${esc(t.topic)}" placeholder="Start typing your essay about ${esc(t.topic)}…" spellcheck="true" autocapitalize="sentences"></textarea>
       <div class="ed-foot">
-        <div class="wc"><b id="wc-num">0</b> / ${MIN_WORDS} words <small>· ${MAX_WORDS} at most</small><div class="wc-bar"><i id="wc-bar"></i></div></div>
-        <button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>
+        <div class="wc"><b id="wc-num">0</b> / ${MIN_WORDS} words <small>at least</small><div class="wc-bar"><i id="wc-bar"></i></div></div>
+        ${ed.submitted ? `<button class="btn" type="button" data-act="done">Done</button>` : `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>`}
       </div>
       <div class="confirm" id="confirm" hidden>
-        <p>Submit your essay now? After you submit, you can't edit it any more.</p>
+        <p>Submit your essay now? It will be published on the site. You can still edit it later.</p>
         <div class="row"><button class="btn small" type="button" data-act="confirm-submit">Submit</button><button class="btn small ghost" type="button" data-act="cancel-submit">Keep writing</button></div>
       </div>
-      <p class="ed-note"><b>Pasting is turned off.</b> Type your essay yourself. Your teacher can see how it was written.</p>
+      <p class="ed-note"><b>Pasting is turned off.</b> Type your essay yourself. Your teacher can see how it was written.${ed.submitted ? " Your essay is published, so your changes appear on the site as you type. You can edit it any time." : " You can still edit it after you submit."}</p>
       <p class="flash" id="flash" role="status" aria-live="polite"></p>
     </div>`;
   const ta = document.getElementById("ed");
@@ -1259,11 +1254,6 @@ function bindEditor(ta) {
       ed.paste++; flash("Pasting is turned off. Please type your essay yourself.");
       return;
     }
-    if (countWords(v) > MAX_WORDS && countWords(v) > countWords(old)) {
-      ta.value = old; ta.setSelectionRange(a, a);
-      flash(`${MAX_WORDS} words is the limit.`);
-      return;
-    }
     const now = Date.now();
     if (ed.lastInput && now - ed.lastInput < 60000) ed.ms += now - ed.lastInput;
     ed.lastInput = now;
@@ -1280,7 +1270,7 @@ function updateCount() {
   if (!num) return;
   num.textContent = n;
   bar.style.width = Math.min(100, n / MIN_WORDS * 100) + "%";
-  btn.disabled = n < MIN_WORDS || n > MAX_WORDS;
+  if (btn) btn.disabled = n < MIN_WORDS;
   const st = document.getElementById("save-state");
   if (st && ed.dirty && !ed.saving) { st.textContent = "Typing…"; st.classList.remove("bad"); }
 }
@@ -1318,8 +1308,9 @@ async function save(s, keepalive = false) {
 function leaveEditor() {
   if (!ed) return;
   clearTimeout(ed.timer);
-  save(ed, true);
+  const s = ed;
   ed = null;
+  Promise.resolve(save(s, true)).then(loadFeed);
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && ed) save(ed, true); });
 window.addEventListener("pagehide", () => { if (ed) save(ed, true); });
@@ -1354,7 +1345,7 @@ function deviceId() {
 }
 const rateText = (e, my) => (e.votes
   ? `${(+e.stars).toFixed(1)} average from ${e.votes} vote${e.votes == 1 ? "" : "s"}`
-  : "No votes yet. Be the first.") + (my ? ` · Your vote: ${my}` : "");
+  : "No votes yet. Be the first.") + (my ? ` · Your vote: ${my}. You can change it any time.` : "");
 
 function renderSocial(t, e) {
   const my = +local.get("mksgt-vote-" + t.slug) || 0;
@@ -1484,7 +1475,7 @@ async function renderTeacher(refresh) {
         <button class="btn small ghost" type="button" data-t="refresh">Refresh</button>
         <button class="btn small ghost" type="button" data-t="logout">Sign out</button>
       </div>
-      <p class="muted">${tdata.locked ? "Writing is closed. Students can read the site but can't type or submit." : "Writing is open. Students can type and submit."} Notes you leave are shown only to the student who wrote the essay.</p>
+      <p class="muted">${tdata.locked ? "Writing is closed. Students can read the site but can't type or edit." : "Writing is open. Students can type, submit and edit their essays at any time."} For each note you choose who sees it: everyone (under the published essay) or only the student.</p>
     </div>
     <div class="t-list">${list.map(({ t, e }) => {
       const status = e.submitted ? "submitted" : e.words > 0 ? "writing" : "empty";
@@ -1512,13 +1503,14 @@ async function renderTeacher(refresh) {
           <div class="t-essay">${e.body ? paras(e.body) : `<p class="muted">Nothing written yet.</p>`}</div>
           <div class="row">
             ${e.keystrokes ? `<button class="btn small ghost" type="button" data-t="replay">Replay the writing</button>` : ""}
-            ${e.submitted ? `<button class="btn small ghost" type="button" data-t="reopen">Let the student edit again</button>` : ""}
           </div>
           <div class="replay" hidden></div>
           <div class="t-notes">
             <h4>Your notes to the student</h4>
-            ${e.notes.map(n => `<div class="t-item"><div><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))}</small></div><button class="del" type="button" data-t="del-note" data-id="${n.id}">Delete</button></div>`).join("")}
-            <form class="t-noteform" data-form="note"><textarea rows="3" maxlength="2000" placeholder="Write a note for ${esc(t.name)}" required></textarea><div class="row"><button class="btn small">Add note</button><p class="formerr" role="alert"></p></div></form>
+            ${e.notes.map(n => `<div class="t-item"><div><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))} · ${n.public ? "Shown to everyone" : "Only the student sees this"}</small></div><div class="row"><button class="vis" type="button" data-t="note-vis" data-id="${n.id}" data-public="${n.public ? 1 : 0}">${n.public ? "Hide from readers" : "Show to everyone"}</button><button class="del" type="button" data-t="del-note" data-id="${n.id}">Delete</button></div></div>`).join("")}
+            <form class="t-noteform" data-form="note"><textarea rows="3" maxlength="2000" placeholder="Write a note for ${esc(t.name)}" required></textarea>
+              <label class="vis-choice"><input type="checkbox" name="public"> Show this note to everyone under the published essay</label>
+              <div class="row"><button class="btn small">Add note</button><p class="formerr" role="alert"></p></div></form>
           </div>
           ${e.submitted ? `<div class="t-comments"><h4>Reader comments</h4><div class="t-clist"><p class="muted">Loading…</p></div></div>` : ""}
         </div>
@@ -1612,6 +1604,7 @@ async function teacherAction(btn) {
     else if (act === "logout") { tcode = null; tdata = null; session.set("mksgt-teacher", null); renderTeacher(); return; }
     else if (act === "replay") { playReplay(row); return; }
     else if (act === "reopen") { if (!armed(btn)) return; await rpc("teacher_reopen", { p_code: tcode, p_slug: slug }); loadFeed(); }
+    else if (act === "note-vis") { btn.disabled = true; await rpc("teacher_set_note_public", { p_code: tcode, p_id: +btn.dataset.id, p_public: btn.dataset.public !== "1" }); loadFeed(); }
     else if (act === "del-note") { if (!armed(btn)) return; await rpc("teacher_delete_note", { p_code: tcode, p_id: +btn.dataset.id }); }
     else if (act === "del-comment") { if (!armed(btn)) return; await rpc("teacher_delete_comment", { p_code: tcode, p_id: +btn.dataset.id }); loadTeacherComments(row); loadFeed(); return; }
     await renderTeacher(true);
@@ -1632,12 +1625,13 @@ document.addEventListener("click", e => {
   if (a === "write") {
     const code = session.get("mksgt-code-" + t.slug);
     if (code) openWithCode(t, code, "write"); else showCodeForm(t, "write");
-  } else if (a === "notes") {
-    const code = session.get("mksgt-code-" + t.slug);
-    if (code) openWithCode(t, code, "notes"); else showCodeForm(t, "notes");
   } else if (a === "submit") {
     document.getElementById("confirm").hidden = false;
     document.getElementById("confirm").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } else if (a === "done") {
+    const s = ed; ed = null;
+    Promise.resolve(save(s)).then(loadFeed).then(() => { if (current === t) renderSheet(t); });
+    renderSheet(t);
   } else if (a === "cancel-submit") {
     document.getElementById("confirm").hidden = true;
   } else if (a === "confirm-submit") {
@@ -1666,7 +1660,7 @@ document.addEventListener("submit", async e => {
     const row = form.closest(".t-row"), text = form.querySelector("textarea").value.trim();
     if (!text) return;
     btn.disabled = true;
-    try { await rpc("teacher_add_note", { p_code: tcode, p_slug: row.dataset.slug, p_body: text }); await renderTeacher(true); }
+    try { await rpc("teacher_add_note", { p_code: tcode, p_slug: row.dataset.slug, p_body: text, p_public: form.querySelector('[name="public"]').checked }); await renderTeacher(true); loadFeed(); }
     catch (err) { form.querySelector(".formerr").textContent = errText(err); btn.disabled = false; }
   }
 });
