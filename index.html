@@ -552,6 +552,66 @@ svg { display: block; }
   .ranks { padding-block: 0 96px; }
 }
 
+/* Intro and five essays */
+.intro { display: grid; gap: 14px; }
+.eyebrow-s { font-size: 13px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: color-mix(in oklab, var(--c) 75%, var(--ink)); }
+.intro-text { font-size: clamp(19px, 2.2vw, 22px); line-height: 1.55; font-weight: 450; color: var(--ink); max-width: 60ch; }
+.intro-text p { margin: 0 0 .7em; }
+.intro-text p:last-child { margin: 0; }
+.comps { display: grid; gap: 22px; }
+.comp {
+  display: grid; gap: 12px; padding: clamp(20px, 3vw, 30px);
+  border-radius: 26px; background: #FFFDF9;
+  box-shadow: inset 0 0 0 1px var(--line), 0 10px 30px -22px rgba(60, 40, 20, .35);
+}
+.comp-num { font-size: 13px; font-weight: 650; letter-spacing: .04em; color: color-mix(in oklab, var(--c) 75%, var(--ink)); }
+.comp-title { margin: -4px 0 0; font-size: clamp(26px, 3.6vw, 34px); line-height: 1.12; font-weight: 750; letter-spacing: -.03em; text-wrap: balance; }
+.comp-meta { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.comp .rate { padding-top: 16px; }
+details.comments { border-top: 1px solid var(--line); padding-top: 14px; }
+details.comments > summary { cursor: pointer; font-size: 15px; font-weight: 650; list-style: none; display: flex; gap: 8px; align-items: center; }
+details.comments > summary::-webkit-details-marker { display: none; }
+details.comments > summary::after { content: "›"; font-size: 20px; line-height: 1; color: var(--ink-3); transition: transform .3s var(--ease); }
+details.comments[open] > summary::after { transform: rotate(90deg); }
+.ccount { min-width: 24px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--sand); font-size: 12.5px; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+details.comments[open] > .clist { margin-top: 12px; }
+details.comments .cform { margin-top: 12px; }
+
+.tabs { display: flex; gap: 6px; padding: 5px; border-radius: 16px; background: var(--sand); overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 40px; padding: 0 14px; border: 0; border-radius: 12px; cursor: pointer;
+  background: transparent; color: var(--ink-2); font: 600 14.5px var(--font); white-space: nowrap;
+  transition: background .25s, color .25s, box-shadow .25s;
+}
+.tab.on { background: var(--cream); color: var(--ink); box-shadow: 0 1px 3px rgba(60, 40, 20, .14); }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; background: transparent; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.dot.draft { background: #D49A2A; box-shadow: none; }
+.dot.pub { background: var(--ok); box-shadow: none; }
+.tab-key { margin: -4px 0 0; display: flex; gap: 6px 14px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--ink-3); }
+.tab-key .dot { margin-right: -8px; }
+.guide { display: grid; gap: 8px; padding: 18px 20px; border-radius: 20px; background: color-mix(in oklab, var(--c) 8%, var(--cream)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 20%, transparent); }
+.guide h4 { margin: 0; font-size: 16px; }
+.guide p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+.guide .example { padding: 12px 14px; border-radius: 14px; background: var(--cream); color: var(--ink); font-style: italic; }
+.guide .example span { display: block; font-style: normal; font-size: 12px; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.title-label { font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: -6px; }
+.title-in {
+  width: 100%; height: 54px; padding: 0 18px; border-radius: 16px; border: 1.5px solid var(--line-strong);
+  background: #FFFDF9; color: var(--ink); font: 700 22px/1 var(--font); letter-spacing: -.02em;
+}
+.title-in:focus { outline: none; border-color: var(--bronze); box-shadow: 0 0 0 4px rgba(140, 106, 69, .15); }
+.ed-area.short { min-height: 170px; }
+.pub-mark { font-size: 15px; font-weight: 650; color: var(--ok); }
+.flash.ok { color: var(--ok); background: color-mix(in oklab, var(--ok) 10%, var(--cream)); }
+.t-piece { display: grid; gap: 12px; padding: 16px; border-radius: 18px; background: #FFFDF9; box-shadow: inset 0 0 0 1px var(--line); }
+.t-piece-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.t-piece-head h4 { margin: 0; font-size: 16px; flex: 1 1 200px; }
+.t-piece .t-stats { margin: 0; }
+.st-published { color: var(--ok); } .st-draft { color: var(--bronze); }
+.t-detail { padding-top: 14px; }
+
 /* ---------- Footer ---------- */
 .foot { border-top: 1px solid var(--line); background: var(--sand-deep); }
 .foot .inner {
@@ -687,7 +747,7 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
       <div class="head">
         <div>
           <h2 id="topics-h">Explore the topics.</h2>
-          <p>Each topic is written by a different student in the class. Open one to see who is writing it.</p>
+          <p>Each topic belongs to one student, who writes an introduction and up to five essays. Open a topic to read them.</p>
         </div>
         <span class="count">20 topics</span>
       </div>
@@ -699,7 +759,7 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
       <div class="head">
         <div>
           <h2 id="ranks-h">Top rated.</h2>
-          <p>Readers rate the published essays from one to five stars. You can rate as many essays as you like.</p>
+          <p>Readers rate each published essay from one to five stars. You can rate as many essays as you like.</p>
         </div>
       </div>
       <ol class="rank-list" id="rank-list"></ol>
@@ -710,7 +770,7 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
 <footer class="foot gutter">
   <div class="inner">
     <span><strong>INTERLINK-MKSGT EPP LEVEL 6</strong> &nbsp;A class writing project in English</span>
-    <span>Essays appear here once their writers submit them. <a href="#teacher">Teacher</a></span>
+    <span>Essays appear here once their writers publish them. <a href="#teacher">Teacher</a></span>
   </div>
 </footer>
 
@@ -1040,10 +1100,13 @@ panel.addEventListener("pointerup", e => {
 panel.addEventListener("pointercancel", () => { swipe = null; });
 
 /* ---------- Writing, ratings and comments (stored in Supabase) ---------- */
+// Each writer has an introduction (piece 0) and up to five essays (pieces 1-5).
 const API = "https://guejjawrdxkwprdubbco.supabase.co/rest/v1/rpc/";
 const API_KEY = "sb_publishable_7U36AWNFa2TECU8lA1rIQA__vOw249O";
-const MIN_WORDS = 200;
+const ESSAYS = 5;
+const minWords = n => (n === 0 ? 20 : 200);
 const BIG_INSERT = 30;            // more characters than this arriving at once counts as a paste
+const INTRO_EXAMPLE = "Hi! My name is … I am a student at the INTERLINK-MKSGT preparation program. I am in Level 6. Here are some of my compositions under the theme of …. I hope you enjoy reading them, and remember to vote or leave a comment. Thank you!";
 
 async function rpc(fn, args = {}, keepalive = false) {
   let res;
@@ -1075,97 +1138,139 @@ const fmtDur = ms => {
   if (m < 1) return ms > 0 ? "under 1 min" : "0 min";
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 };
+const pieceName = n => (n === 0 ? "About me" : `Essay ${n}`);
 const ERR = {
   bad_code: "That code isn't right. Check it and try again.",
   locked: "Writing is closed by the teacher.",
-  submitted: "This essay has already been submitted.",
-  too_short: `Your essay needs at least ${MIN_WORDS} words. This change isn't saved yet.`,
-  too_long: "This essay is too long to save.",
+  no_title: "Give your essay a title first.",
+  too_long: "This is too long to save.",
   not_published: "This essay isn't published yet.",
-  own_essay: "You can't rate your own essay.",
+  own_essay: "You can't rate your own essays.",
   slow_down: "Please wait a few seconds before posting again.",
   too_many: "This essay has reached the comment limit.",
   too_fast: "Some text arrived too fast and wasn't saved. Please type it.",
   network: "Couldn't reach the server. Check your connection and try again.",
 };
-const errText = e => ERR[e && e.message] || ERR.network;
+const errText = (e, n) => e && e.message === "too_short"
+  ? `This needs at least ${minWords(n || 0)} words before it can be published.`
+  : ERR[e && e.message] || ERR.network;
 
 let feed = {}, locked = false, ed = null;
 const zone = document.getElementById("zone"), social = document.getElementById("social");
+const pub = slug => (feed[slug] && feed[slug].pieces) || [];
+const introOf = slug => pub(slug).find(p => p.n === 0);
+const essaysOf = slug => pub(slug).filter(p => p.n > 0);
+const avgStars = list => {
+  const v = list.reduce((s, p) => s + p.votes, 0);
+  return v ? { votes: v, stars: list.reduce((s, p) => s + p.votes * p.stars, 0) / v } : { votes: 0, stars: 0 };
+};
 
 async function loadFeed() {
   try {
     const d = await rpc("get_feed");
     locked = !!d.locked;
-    feed = Object.fromEntries(d.essays.map(e => [e.slug, e]));
+    feed = Object.fromEntries(d.writers.map(w => [w.slug, w]));
     renderBadges(); renderRanks();
     if (current && !sheet.hidden && !ed) renderSheet(current);
   } catch (e) { /* the page still works read-only */ }
 }
 
 function renderBadges() {
-  let published = 0;
+  let total = 0;
   document.querySelectorAll(".card").forEach(card => {
-    const e = feed[card.getAttribute("href").slice(1)];
+    const slug = card.getAttribute("href").slice(1), w = feed[slug];
     let b = card.querySelector(".badge");
     if (!b) { b = document.createElement("span"); card.appendChild(b); }
-    if (!e || e.status === "empty") { b.hidden = true; return; }
-    if (e.status === "submitted") published++;
+    const essays = essaysOf(slug), a = avgStars(essays);
+    total += essays.length;
+    if (essays.length) {
+      b.className = "badge submitted";
+      b.textContent = `${essays.length} essay${essays.length > 1 ? "s" : ""}` + (a.votes ? ` · ★ ${a.stars.toFixed(1)}` : "");
+    } else if (w && (w.drafts || introOf(slug))) {
+      b.className = "badge writing"; b.textContent = "Writing…";
+    } else { b.hidden = true; return; }
     b.hidden = false;
-    b.className = "badge " + e.status;
-    b.textContent = e.status === "submitted" ? (e.votes ? `★ ${(+e.stars).toFixed(1)} · ${e.votes}` : "Published") : "Writing…";
   });
-  document.querySelector(".topics .count").textContent = `${published} of ${TOPICS.length} published`;
+  document.querySelector(".topics .count").textContent = `${total} essay${total == 1 ? "" : "s"} published`;
 }
 
 function renderRanks() {
-  const rows = TOPICS.map(t => ({ t, e: feed[t.slug] }))
-    .filter(r => r.e && r.e.status === "submitted" && r.e.votes > 0)
-    .sort((a, b) => (b.e.stars - a.e.stars) || (b.e.votes - a.e.votes))
-    .slice(0, 10);
-  const sec = document.getElementById("ranks");
-  sec.hidden = !rows.length;
-  document.getElementById("rank-list").innerHTML = rows.map((r, i) => `
+  const rows = [];
+  TOPICS.forEach(t => essaysOf(t.slug).forEach(p => { if (p.votes) rows.push({ t, p }); }));
+  rows.sort((a, b) => (b.p.stars - a.p.stars) || (b.p.votes - a.p.votes));
+  const top = rows.slice(0, 10);
+  document.getElementById("ranks").hidden = !top.length;
+  document.getElementById("rank-list").innerHTML = top.map((r, i) => `
     <li><a class="rank" href="#${r.t.slug}" style="--c:${r.t.color}">
       <span class="rk">${i + 1}</span>
-      <span class="rt"><b>${esc(r.t.topic)}</b><small>${esc(r.t.name)}</small></span>
-      <span class="rs">★ ${(+r.e.stars).toFixed(1)}<small>${r.e.votes} vote${r.e.votes == 1 ? "" : "s"}</small></span>
+      <span class="rt"><b>${esc(r.p.title)}</b><small>${esc(r.t.topic)} · ${esc(r.t.name)}</small></span>
+      <span class="rs">★ ${(+r.p.stars).toFixed(1)}<small>${r.p.votes} vote${r.p.votes == 1 ? "" : "s"}</small></span>
     </a></li>`).join("");
 }
 
-/* ----- The topic page ----- */
+const notesHTML = (notes, title = "Teacher's notes") => notes && notes.length ? `<div class="notes"><h4>${title}</h4>${notes.map(n =>
+  `<div class="note"><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))}</small></div>`).join("")}</div>` : "";
+
+/* ----- The topic page that readers see ----- */
 function renderSheet(t) {
-  if (ed && ed.slug === t.slug) { renderEditor(t); social.innerHTML = ""; return; }
-  const e = feed[t.slug] || { status: "empty", words: 0 };
-  if (e.status === "submitted") {
+  if (ed && ed.slug === t.slug) { renderWorkspace(t); social.innerHTML = ""; return; }
+  const intro = introOf(t.slug), essays = essaysOf(t.slug);
+  const writerBtn = locked ? "" : `<button class="linkbtn" type="button" data-act="write">Are you the writer? Write or edit with your code</button><div id="code-slot"></div>`;
+  if (intro) {
     zone.innerHTML = `
-      <div class="essay">
-        <span class="pill pub"><i></i>Published${e.submitted_at ? " " + esc(fmtDate(e.submitted_at)) : ""} · ${e.words} words</span>
-        <div class="essay-text">${paras(e.body || "")}</div>
-        ${e.notes && e.notes.length ? notesHTML(e.notes, "Teacher's comments") : ""}
-        ${locked ? "" : `<button class="linkbtn" type="button" data-act="write">Are you the writer? Edit your essay</button>`}
-        <div id="code-slot"></div>
+      <div class="intro">
+        <span class="eyebrow-s">About the writer</span>
+        <div class="intro-text">${paras(intro.body)}</div>
+        ${notesHTML(intro.notes, "Teacher's comments")}
+        ${writerBtn}
       </div>`;
-    renderSocial(t, e);
+  } else if (essays.length) {
+    zone.innerHTML = `<div class="intro">${writerBtn}</div>`;
   } else {
-    const pill = locked ? "Writing is closed" : e.status === "writing" ? `Being written · ${e.words} words` : "Not started yet";
+    const w = feed[t.slug];
     zone.innerHTML = `
       <div class="soon-row">
-        <span class="pill"><i></i>${pill}</span>
+        <span class="pill"><i></i>${locked ? "Writing is closed" : w && w.drafts ? "Being written" : "Not started yet"}</span>
         <h3 class="soon">Coming soon.</h3>
-        <p>${e.status === "writing" ? "The writer is working on this essay. It appears here once it is submitted." : "This essay hasn't been started yet."}</p>
-        ${locked ? "" : `<button class="btn btn-write" type="button" data-act="write">${e.status === "writing" ? "Continue writing" : "Start writing"}</button>`}
-        <div id="code-slot"></div>
+        <p>${w && w.drafts ? "The writer is working on these essays. They appear here once they are published." : "Nothing has been published here yet."}</p>
+        ${locked ? "" : `<button class="btn btn-write" type="button" data-act="write">I'm the writer</button><div id="code-slot"></div>`}
       </div>`;
-    social.innerHTML = "";
   }
+  social.innerHTML = essays.length ? `<div class="comps">${essays.map(p => compHTML(t, p)).join("")}</div>` : "";
 }
 
-function showCodeForm(t, purpose) {
+function compHTML(t, p) {
+  const own = isOwn(t.slug), my = +local.get(`mksgt-vote-${t.slug}-${p.n}`) || 0;
+  return `
+    <article class="comp" data-n="${p.n}">
+      <span class="comp-num">Essay ${p.n}</span>
+      <h3 class="comp-title">${esc(p.title)}</h3>
+      <span class="comp-meta">${esc(fmtDate(p.submitted_at))} · ${p.words} words</span>
+      <div class="essay-text">${paras(p.body)}</div>
+      ${notesHTML(p.notes, "Teacher's comments")}
+      <div class="rate">
+        ${own ? `<p class="rate-info">${p.votes ? `★ ${(+p.stars).toFixed(1)} from ${p.votes} vote${p.votes == 1 ? "" : "s"}. ` : ""}You wrote this, so you can't rate it.</p>`
+        : `<div class="stars" role="group" aria-label="Rate ${esc(p.title)}">${[1, 2, 3, 4, 5].map(i =>
+            `<button type="button" class="star${i <= my ? " on" : ""}" data-star="${i}" aria-label="${i} star${i > 1 ? "s" : ""}" aria-pressed="${i === my}">★</button>`).join("")}</div>
+           <p class="rate-info">${rateText(p, my)}</p>`}
+      </div>
+      <details class="comments">
+        <summary>Comments <span class="ccount">${p.comments}</span></summary>
+        <ol class="clist"><li class="cempty">Loading comments…</li></ol>
+        <form class="cform" data-form="comment">
+          <input class="c-name" maxlength="40" placeholder="Your name" required autocomplete="name" aria-label="Your name" value="${esc(local.get("mksgt-name") || "")}">
+          <textarea class="c-body" maxlength="800" rows="3" placeholder="Write a comment" aria-label="Comment" required></textarea>
+          <div class="row"><button class="btn small">Post comment</button><p class="formerr" role="alert"></p></div>
+        </form>
+      </details>
+    </article>`;
+}
+
+function showCodeForm(t) {
   const slot = document.getElementById("code-slot");
   if (!slot) return;
   slot.innerHTML = `
-    <form class="codeform" data-form="code" data-purpose="${purpose}">
+    <form class="codeform" data-form="code">
       <label for="code-in">Enter the writing code for <b>${esc(t.topic)}</b>. Your teacher gave it to you.</label>
       <div class="row">
         <input id="code-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required>
@@ -1176,78 +1281,118 @@ function showCodeForm(t, purpose) {
   slot.querySelector("input").focus();
 }
 
-async function openWithCode(t, code, purpose, form) {
+/* ----- Writer's workspace: an intro and five essays, typing only ----- */
+const newPiece = (n, src) => ({ n, title: src.title || "", last: src.body || "", submitted: !!src.submitted, notes: src.notes || [],
+  keys: 0, dels: 0, paste: 0, ms: 0, events: [], lastInput: 0, timer: 0, firstDirty: 0, saving: false, dirty: false });
+
+async function openWithCode(t, code, form) {
   const err = form && form.querySelector(".formerr");
   try {
     const d = await rpc("student_open", { p_slug: t.slug, p_code: code, p_device: deviceId() });
-    local.set("mksgt-own-" + t.slug, "1");
-    ownMem.add(t.slug);
-    local.set("mksgt-vote-" + t.slug, null);
+    markOwn(t.slug);
     if (current !== t) return;
-    ed = { submitted: !!d.submitted, slug: t.slug, code, last: d.body || "", keys: 0, dels: 0, paste: 0, ms: 0, events: [],
-           lastInput: 0, timer: 0, firstDirty: 0, saving: false, dirty: false, notes: d.notes || [] };
+    const all = {};
+    d.pieces.forEach(p => { all[p.n] = p; });
+    const first = all[0] && !all[0].body ? 0 : [1, 2, 3, 4, 5].find(n => !all[n].submitted) ?? 0;
+    ed = { slug: t.slug, code, all, p: newPiece(first, all[first]) };
     renderSheet(t);
+    sheet.scrollTo({ top: zone.offsetTop - 20, behavior: "smooth" });
   } catch (e) {
     if (err) err.textContent = errText(e);
-    else showCodeForm(t, purpose);
   }
 }
 
-const notesHTML = (notes, title = "Teacher's notes") => `<div class="notes"><h4>${title}</h4>${notes.map(n =>
-  `<div class="note"><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))}</small></div>`).join("")}</div>`;
+function syncPiece() {          // copy the active piece back into the overview
+  const p = ed.p, a = ed.all[p.n];
+  Object.assign(a, { title: p.title, body: p.last, words: countWords(p.last), submitted: p.submitted });
+}
 
-/* ----- Editor: typing only ----- */
-function renderEditor(t) {
+function renderWorkspace(t) {
+  const p = ed.p;
+  syncPiece();
+  const dot = n => { const a = ed.all[n]; return a.submitted ? "pub" : a.words > 0 || a.title ? "draft" : ""; };
+  const isIntro = p.n === 0;
   zone.innerHTML = `
     <div class="editor">
-      ${ed.notes.length ? notesHTML(ed.notes) : ""}
+      <div class="tabs" role="tablist" aria-label="Your writing">${[0, 1, 2, 3, 4, 5].map(n => `
+        <button type="button" role="tab" class="tab${n === p.n ? " on" : ""}" aria-selected="${n === p.n}" data-act="tab" data-n="${n}">
+          <i class="dot ${dot(n)}"></i>${pieceName(n)}</button>`).join("")}
+      </div>
+      <p class="tab-key"><i class="dot pub"></i>Published <i class="dot draft"></i>Draft <i class="dot"></i>Empty</p>
+      ${notesHTML(p.notes)}
+      ${isIntro ? `
+        <div class="guide">
+          <h4>Introduce yourself</h4>
+          <p>This short paragraph is the first thing readers see on your page, above your essays. Say who you are, which program and level you are in, and the theme of your compositions. Then invite readers to vote and comment.</p>
+          <p class="example"><span>Example</span>${esc(INTRO_EXAMPLE)}</p>
+        </div>` : `
+        <label class="title-label" for="ed-title">Title of essay ${p.n}</label>
+        <input id="ed-title" class="title-in" maxlength="120" placeholder="Write a title" autocomplete="off" value="${esc(p.title)}">`}
       <div class="ed-head">
-        <span class="pill"><i></i>${ed.submitted ? "Published · editing" : "Writing as " + esc(t.name)}</span>
+        <span class="pill"><i></i>${p.submitted ? `${pieceName(p.n)} · published` : `${pieceName(p.n)} · draft`}</span>
         <span class="save-state" id="save-state">Saved</span>
       </div>
-      <textarea id="ed" class="ed-area" aria-label="Your essay about ${esc(t.topic)}" placeholder="Start typing your essay about ${esc(t.topic)}…" spellcheck="true" autocapitalize="sentences"></textarea>
+      <textarea id="ed" class="ed-area${isIntro ? " short" : ""}" aria-label="${pieceName(p.n)}" placeholder="${isIntro ? "Hi! My name is…" : "Start typing your essay…"}" spellcheck="true" autocapitalize="sentences"></textarea>
       <div class="ed-foot">
-        <div class="wc"><b id="wc-num">0</b> / ${MIN_WORDS} words <small>at least</small><div class="wc-bar"><i id="wc-bar"></i></div></div>
-        <span class="row" id="ed-actions">${ed.submitted ? `<button class="btn" type="button" data-act="done">Done</button>` : `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>`}</span>
+        <div class="wc"><b id="wc-num">0</b> / ${minWords(p.n)} words <small>at least</small><div class="wc-bar"><i id="wc-bar"></i></div></div>
+        <span class="row" id="ed-actions">${actionsHTML(p)}</span>
       </div>
       <div class="confirm" id="confirm" hidden>
-        <p>Submit your essay now? It will be published on the site. You can still edit it later.</p>
-        <div class="row"><button class="btn small" type="button" data-act="confirm-submit">Submit</button><button class="btn small ghost" type="button" data-act="cancel-submit">Keep writing</button></div>
+        <p>Publish ${isIntro ? "your introduction" : `essay ${p.n}`} now? Readers will see it. You can still edit it later.</p>
+        <div class="row"><button class="btn small" type="button" data-act="confirm-submit">Publish</button><button class="btn small ghost" type="button" data-act="cancel-submit">Keep writing</button></div>
       </div>
-      <p class="ed-note"><b>Pasting is turned off.</b> Type your essay yourself. Your teacher can see how it was written.${ed.submitted ? " Your essay is published, so your changes appear on the site as you type. You can edit it any time." : " You can still edit it after you submit."}</p>
+      <p class="ed-note"><b>Pasting is turned off.</b> Type everything yourself. Your teacher can see how it was written. ${p.submitted ? "This is published, so your changes appear on the site as you type." : "You can edit it any time, even after publishing."}</p>
       <p class="flash" id="flash" role="status" aria-live="polite"></p>
-      <div class="row ed-tools"><button class="del" type="button" data-act="clear">Delete my essay</button><button class="linkbtn" type="button" data-act="done">Close without submitting</button></div>
+      <div class="row ed-tools"><button class="del" type="button" data-act="clear">Delete ${isIntro ? "my introduction" : "this essay"}</button><button class="btn small ghost" type="button" data-act="done">Close and see my page</button></div>
     </div>`;
   const ta = document.getElementById("ed");
-  ta.value = ed.last;
+  ta.value = p.last;
   bindEditor(ta);
+  const ti = document.getElementById("ed-title");
+  if (ti) bindTitle(ti);
   updateCount();
 }
 
+const actionsHTML = p => p.submitted
+  ? `<span class="pub-mark">Published ✓</span>`
+  : `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Publish</button>`;
+
 let flashTimer = 0;
-function flash(msg) {
+function flash(msg, ok = false) {
   const f = document.getElementById("flash");
   if (!f) return;
-  f.textContent = msg; f.classList.add("show");
+  f.textContent = msg; f.classList.toggle("ok", ok); f.classList.add("show");
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => f.classList.remove("show"), 4000);
+  flashTimer = setTimeout(() => f.classList.remove("show"), 4500);
 }
 const blockPaste = e => {
   e.preventDefault();
-  if (ed) ed.paste++;
-  flash("Pasting is turned off. Please type your essay yourself.");
+  if (ed) ed.p.paste++;
+  flash("Pasting is turned off. Please type it yourself.");
 };
-
-function bindEditor(ta) {
-  ta.addEventListener("paste", blockPaste);
-  ta.addEventListener("drop", blockPaste);
-  ta.addEventListener("dragover", e => e.preventDefault());
-  ta.addEventListener("beforeinput", e => {
+const guardPaste = el => {
+  el.addEventListener("paste", blockPaste);
+  el.addEventListener("drop", blockPaste);
+  el.addEventListener("dragover", e => e.preventDefault());
+  el.addEventListener("beforeinput", e => {
     if (/^insertFrom(Paste|Drop|Yank)/.test(e.inputType) || (e.data && e.data.length > BIG_INSERT)) blockPaste(e);
   });
+};
+
+function bindTitle(ti) {
+  guardPaste(ti);
+  ti.addEventListener("input", () => {
+    if (!ed) return;
+    ed.p.title = ti.value; ed.p.dirty = true;
+    updateCount(); scheduleSave();
+  });
+}
+
+function bindEditor(ta) {
+  guardPaste(ta);
   ta.addEventListener("input", () => {
     if (!ed) return;
-    const v = ta.value, old = ed.last;
+    const p = ed.p, v = ta.value, old = p.last;
     let a = 0;
     while (a < old.length && a < v.length && old[a] === v[a]) a++;
     let b = 0;
@@ -1255,112 +1400,132 @@ function bindEditor(ta) {
     const del = old.length - a - b, ins = v.slice(a, v.length - b);
     if (ins.length > BIG_INSERT) {            // anything that slipped past the paste guards
       ta.value = old; ta.setSelectionRange(a + del, a + del);
-      ed.paste++; flash("Pasting is turned off. Please type your essay yourself.");
+      p.paste++; flash("Pasting is turned off. Please type it yourself.");
       return;
     }
     const now = Date.now();
-    if (ed.lastInput && now - ed.lastInput < 60000) ed.ms += now - ed.lastInput;
-    ed.lastInput = now;
-    ed.keys += ins.length; ed.dels += del;
-    ed.events.push([now, a, del, ins]);
-    ed.last = v; ed.dirty = true;
+    if (p.lastInput && now - p.lastInput < 60000) p.ms += now - p.lastInput;
+    p.lastInput = now;
+    p.keys += ins.length; p.dels += del;
+    p.events.push([now, a, del, ins]);
+    p.last = v; p.dirty = true;
     updateCount(); scheduleSave();
   });
 }
 
 function updateCount() {
-  const n = countWords(ed.last);
-  const num = document.getElementById("wc-num"), bar = document.getElementById("wc-bar"), btn = document.getElementById("submit-btn");
+  const p = ed.p, n = countWords(p.last);
+  const num = document.getElementById("wc-num");
   if (!num) return;
   num.textContent = n;
-  bar.style.width = Math.min(100, n / MIN_WORDS * 100) + "%";
-  if (btn) btn.disabled = n < MIN_WORDS;
+  document.getElementById("wc-bar").style.width = Math.min(100, n / minWords(p.n) * 100) + "%";
+  const btn = document.getElementById("submit-btn");
+  if (btn) btn.disabled = n < minWords(p.n) || (p.n > 0 && !p.title.trim());
   const st = document.getElementById("save-state");
-  if (st && ed.dirty && !ed.saving) { st.textContent = "Typing…"; st.classList.remove("bad"); }
+  if (st && p.dirty && !p.saving) { st.textContent = "Typing…"; st.classList.remove("bad"); }
 }
 
 function scheduleSave() {
-  clearTimeout(ed.timer);
-  if (!ed.firstDirty) ed.firstDirty = Date.now();
-  if (Date.now() - ed.firstDirty > 10000) { save(ed); return; }
+  const p = ed.p;
+  clearTimeout(p.timer);
+  if (!p.firstDirty) p.firstDirty = Date.now();
+  if (Date.now() - p.firstDirty > 10000) { save(ed, p); return; }
   const s = ed;
-  ed.timer = setTimeout(() => save(s), 1800);
+  p.timer = setTimeout(() => save(s, p), 1800);
 }
 
-async function save(s, keepalive = false) {
-  if (!s || !s.dirty || s.saving) return;
-  s.saving = true; s.dirty = false; s.firstDirty = 0;
-  const sent = { keys: s.keys, dels: s.dels, paste: s.paste, ms: s.ms, n: s.events.length };
-  const state = () => document.getElementById("save-state");
-  if (state() && ed === s) state().textContent = "Saving…";
+async function save(s, p, keepalive = false) {
+  if (!s || !p || !p.dirty || p.saving) return;
+  p.saving = true; p.dirty = false; p.firstDirty = 0;
+  const sent = { keys: p.keys, dels: p.dels, paste: p.paste, ms: p.ms, k: p.events.length };
+  const live = () => ed === s && s.p === p;
+  const state = () => live() && document.getElementById("save-state");
+  if (state()) state().textContent = "Saving…";
   try {
     const r = await rpc("student_save", {
-      p_slug: s.slug, p_code: s.code, p_body: s.last,
-      p_keys: sent.keys, p_dels: sent.dels, p_paste: sent.paste, p_ms: sent.ms, p_events: s.events.slice(0, sent.n),
+      p_slug: s.slug, p_code: s.code, p_n: p.n, p_title: p.title, p_body: p.last,
+      p_keys: sent.keys, p_dels: sent.dels, p_paste: sent.paste, p_ms: sent.ms, p_events: p.events.slice(0, sent.k),
     }, keepalive);
-    s.keys -= sent.keys; s.dels -= sent.dels; s.paste -= sent.paste; s.ms -= sent.ms; s.events.splice(0, sent.n);
-    if (s.submitted && r && r.submitted === false) { s.submitted = false; if (ed === s) toDraft(); }
-    if (state() && ed === s) { state().textContent = "Saved"; state().classList.remove("bad"); }
+    p.keys -= sent.keys; p.dels -= sent.dels; p.paste -= sent.paste; p.ms -= sent.ms; p.events.splice(0, sent.k);
+    if (state()) { state().textContent = "Saved"; state().classList.remove("bad"); }
+    if (p.submitted && r && r.submitted === false) {
+      p.submitted = false;
+      if (live()) {
+        document.getElementById("ed-actions").innerHTML = actionsHTML(p);
+        document.querySelector(".ed-head .pill").innerHTML = `<i></i>${pieceName(p.n)} · draft`;
+        updateCount();
+        flash(p.n > 0 && !p.title.trim() ? "Without a title this essay is hidden until you publish it again."
+          : `This is under ${minWords(p.n)} words, so it's hidden from the site until you publish it again.`);
+      }
+      loadFeed();
+    }
   } catch (e) {
-    s.dirty = true;
-    if (state() && ed === s) { state().textContent = errText(e); state().classList.add("bad"); }
+    p.dirty = true;
+    if (state()) { state().textContent = errText(e, p.n); state().classList.add("bad"); }
   } finally {
-    s.saving = false;
-    if (s.dirty && ed === s) scheduleSave();
+    p.saving = false;
+    if (p.dirty && live()) scheduleSave();
   }
 }
 
-// A published essay that drops under the minimum goes back to a draft until it is submitted again
-function toDraft() {
-  const pill = document.querySelector(".ed-head .pill");
-  if (pill && current) pill.innerHTML = `<i></i>Writing as ${esc(current.name)}`;
-  const acts = document.getElementById("ed-actions");
-  if (acts) acts.innerHTML = `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>`;
-  updateCount();
-  flash(`Your essay is under ${MIN_WORDS} words, so it's hidden from the site until you submit it again.`);
-  loadFeed();
-}
-
-async function clearEssay(btn) {
-  const s = ed;
-  if (!s || !armed(btn)) return;
-  btn.disabled = true;
-  try {
-    clearTimeout(s.timer);
-    await rpc("student_clear", { p_slug: s.slug, p_code: s.code });
-    Object.assign(s, { last: "", submitted: false, dirty: false, keys: 0, dels: 0, paste: 0, ms: 0, events: [] });
-    if (ed === s) { renderEditor(current); flash("Your essay was deleted. You can start again."); }
-    loadFeed();
-  } catch (e) { btn.disabled = false; flash(errText(e)); }
+async function flush(s, p) {
+  if (!s || !p) return;
+  clearTimeout(p.timer);
+  for (let i = 0; i < 30 && p.saving; i++) await new Promise(r => setTimeout(r, 150));
+  await save(s, p);
 }
 
 function leaveEditor() {
   if (!ed) return;
-  clearTimeout(ed.timer);
-  const s = ed;
+  const s = ed, p = ed.p;
   ed = null;
-  Promise.resolve(save(s, true)).then(loadFeed);
+  clearTimeout(p.timer);
+  Promise.resolve(save(s, p, true)).then(loadFeed);
 }
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && ed) save(ed, true); });
-window.addEventListener("pagehide", () => { if (ed) save(ed, true); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && ed) save(ed, ed.p, true); });
+window.addEventListener("pagehide", () => { if (ed) save(ed, ed.p, true); });
 
-async function submitEssay(t) {
+async function switchPiece(t, n) {
   const s = ed;
-  if (!s) return;
+  if (!s || s.p.n === n) return;
+  await flush(s, s.p);
+  if (ed !== s) return;
+  syncPiece();
+  s.p = newPiece(n, s.all[n]);
+  renderWorkspace(t);
+}
+
+async function submitPiece(t) {
+  const s = ed, p = s && s.p;
+  if (!p) return;
   const btn = document.querySelector('[data-act="confirm-submit"]');
   if (btn) btn.disabled = true;
-  clearTimeout(s.timer);
-  for (let i = 0; i < 20 && s.saving; i++) await new Promise(r => setTimeout(r, 150));
-  await save(s);
-  if (s.dirty) { flash("Your latest text isn't saved yet. Try again in a moment."); if (btn) btn.disabled = false; return; }
+  await flush(s, p);
+  if (p.dirty) { flash("Your latest text isn't saved yet. Try again in a moment."); if (btn) btn.disabled = false; return; }
   try {
-    await rpc("student_submit", { p_slug: s.slug, p_code: s.code });
-    ed = null;
-    await loadFeed();
-    if (current === t) renderSheet(t);
+    await rpc("student_submit", { p_slug: s.slug, p_code: s.code, p_n: p.n });
+    p.submitted = true;
+    if (ed === s && s.p === p) {
+      renderWorkspace(t);
+      flash(p.n === 0 ? "Your introduction is published." : `Essay ${p.n} is published. You can start the next one from the tabs above.`, true);
+    }
+    loadFeed();
   } catch (e) {
-    flash(errText(e)); if (btn) btn.disabled = false;
+    flash(errText(e, p.n)); if (btn) btn.disabled = false;
   }
+}
+
+async function clearPiece(t, btn) {
+  const s = ed, p = s && s.p;
+  if (!p || !armed(btn)) return;
+  btn.disabled = true;
+  try {
+    clearTimeout(p.timer);
+    await rpc("student_clear", { p_slug: s.slug, p_code: s.code, p_n: p.n });
+    s.p = newPiece(p.n, { notes: p.notes });
+    if (ed === s) { renderWorkspace(t); flash(p.n === 0 ? "Your introduction was deleted." : `Essay ${p.n} was deleted. You can start again.`); }
+    loadFeed();
+  } catch (e) { btn.disabled = false; flash(errText(e, p.n)); }
 }
 
 /* ----- Ratings and comments ----- */
@@ -1375,75 +1540,58 @@ function deviceId() {
   }
   return (memDevice = id);
 }
-const rateText = (e, my) => (e.votes
-  ? `${(+e.stars).toFixed(1)} average from ${e.votes} vote${e.votes == 1 ? "" : "s"}`
-  : "No votes yet. Be the first.") + (my ? ` · Your vote: ${my}. You can change it any time.` : "");
-
-function renderSocial(t, e) {
-  const my = +local.get("mksgt-vote-" + t.slug) || 0;
-  const own = ownMem.has(t.slug) || local.get("mksgt-own-" + t.slug);
-  social.innerHTML = `
-    <section class="rate" aria-label="Rating">
-      <h4>Rate this essay</h4>
-      ${own ? `<p class="rate-info">${e.votes ? `${(+e.stars).toFixed(1)} average from ${e.votes} vote${e.votes == 1 ? "" : "s"}. ` : ""}You wrote this essay, so you can't rate it.</p>` : `<div class="stars" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(i =>
-        `<button type="button" class="star${i <= my ? " on" : ""}" data-star="${i}" aria-label="${i} star${i > 1 ? "s" : ""}" aria-pressed="${i === my}">★</button>`).join("")}</div>
-      <p class="rate-info" id="rate-info">${rateText(e, my)}</p>`}
-    </section>
-    <section class="comments" aria-label="Comments">
-      <h4>Comments</h4>
-      <ol class="clist" id="clist"><li class="cempty">Loading comments…</li></ol>
-      <form class="cform" data-form="comment">
-        <input id="c-name" maxlength="40" placeholder="Your name" required autocomplete="name" value="${esc(local.get("mksgt-name") || "")}">
-        <textarea id="c-body" maxlength="800" rows="3" placeholder="Write a comment" required></textarea>
-        <div class="row"><button class="btn small">Post comment</button><p class="formerr" role="alert"></p></div>
-      </form>
-    </section>`;
-  loadComments(t);
-}
+const isOwn = slug => ownMem.has(slug) || !!local.get("mksgt-own-" + slug);
+const markOwn = slug => { ownMem.add(slug); local.set("mksgt-own-" + slug, "1"); };
+const rateText = (p, my) => (p.votes
+  ? `${(+p.stars).toFixed(1)} average from ${p.votes} vote${p.votes == 1 ? "" : "s"}`
+  : "No votes yet. Be the first.") + (my ? ` · Your vote: ${my}` : "");
 
 const commentsHTML = list => list.length ? list.map(c => `
   <li><div class="chead"><b>${esc(c.name)}</b><small>${esc(fmtDate(c.at))}</small></div><p>${esc(c.body)}</p></li>`).join("")
-  : `<li class="cempty">No comments yet.</li>`;
+  : `<li class="cempty">No comments yet. Be the first.</li>`;
 
-async function loadComments(t) {
+async function loadComments(t, box) {
+  const n = +box.closest(".comp").dataset.n, list = box.querySelector(".clist");
   try {
-    const list = await rpc("get_comments", { p_slug: t.slug });
-    if (current === t && document.getElementById("clist")) document.getElementById("clist").innerHTML = commentsHTML(list);
-  } catch (e) {
-    const el = document.getElementById("clist");
-    if (el) el.innerHTML = `<li class="cempty">${ERR.network}</li>`;
-  }
+    const items = await rpc("get_comments", { p_slug: t.slug, p_n: n });
+    if (current === t && list.isConnected) list.innerHTML = commentsHTML(items);
+  } catch (e) { list.innerHTML = `<li class="cempty">${ERR.network}</li>`; }
 }
+social.addEventListener("toggle", e => {
+  if (e.target.classList && e.target.classList.contains("comments") && e.target.open && current) loadComments(current, e.target);
+}, true);
 
-async function vote(t, stars) {
+async function vote(t, comp, stars) {
+  const n = +comp.dataset.n, info = comp.querySelector(".rate-info");
   try {
-    const r = await rpc("cast_vote", { p_slug: t.slug, p_device: deviceId(), p_stars: stars });
-    local.set("mksgt-vote-" + t.slug, String(stars));
-    Object.assign(feed[t.slug], { votes: r.votes, stars: r.stars });
-    if (current === t) {
-      document.querySelectorAll(".star").forEach(b => {
-        const i = +b.dataset.star; b.classList.toggle("on", i <= stars); b.setAttribute("aria-pressed", String(i === stars));
-      });
-      document.getElementById("rate-info").textContent = rateText(feed[t.slug], stars);
-    }
+    const r = await rpc("cast_vote", { p_slug: t.slug, p_n: n, p_device: deviceId(), p_stars: stars });
+    local.set(`mksgt-vote-${t.slug}-${n}`, String(stars));
+    const p = essaysOf(t.slug).find(x => x.n === n);
+    if (p) Object.assign(p, { votes: r.votes, stars: r.stars });
+    comp.querySelectorAll(".star").forEach(b => {
+      const i = +b.dataset.star; b.classList.toggle("on", i <= stars); b.setAttribute("aria-pressed", String(i === stars));
+    });
+    if (info && p) info.textContent = rateText(p, stars);
     renderBadges(); renderRanks();
   } catch (e) {
-    if (e.message === "own_essay") { ownMem.add(t.slug); local.set("mksgt-own-" + t.slug, "1"); if (current === t) renderSocial(t, feed[t.slug]); return; }
-    const info = document.getElementById("rate-info"); if (info) info.textContent = errText(e);
+    if (e.message === "own_essay") { markOwn(t.slug); if (current === t) renderSheet(t); return; }
+    if (info) info.textContent = errText(e);
   }
 }
 
 async function postComment(t, form) {
-  const name = form.querySelector("#c-name").value.trim(), body = form.querySelector("#c-body").value.trim();
+  const comp = form.closest(".comp"), n = +comp.dataset.n;
+  const name = form.querySelector(".c-name").value.trim(), body = form.querySelector(".c-body").value.trim();
   const err = form.querySelector(".formerr"), btn = form.querySelector("button");
   if (!name || !body) { err.textContent = "Write your name and a comment."; return; }
   btn.disabled = true; err.textContent = "";
   try {
-    const list = await rpc("add_comment", { p_slug: t.slug, p_name: name, p_body: body });
+    const list = await rpc("add_comment", { p_slug: t.slug, p_n: n, p_name: name, p_body: body });
     local.set("mksgt-name", name);
-    form.querySelector("#c-body").value = "";
-    if (current === t) document.getElementById("clist").innerHTML = commentsHTML(list);
-    if (feed[t.slug]) feed[t.slug].comments = list.length;
+    form.querySelector(".c-body").value = "";
+    comp.querySelector(".clist").innerHTML = commentsHTML(list);
+    comp.querySelector(".ccount").textContent = list.length;
+    const p = essaysOf(t.slug).find(x => x.n === n); if (p) p.comments = list.length;
   } catch (e) { err.textContent = errText(e); }
   btn.disabled = false;
 }
@@ -1471,18 +1619,50 @@ function closeTeacher() {
 
 const loginHTML = (msg = "") => `
   <form class="codeform" data-form="teacher">
-    <label for="tcode-in">Enter the teacher code to see every essay, how it was written, and to leave notes.</label>
+    <label for="tcode-in">Enter the teacher code to see all the writing, how it was typed, and to leave notes.</label>
     <div class="row"><input id="tcode-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" required><button class="btn small">Sign in</button></div>
     <p class="formerr" role="alert">${esc(msg)}</p>
   </form>`;
 
-function flagsFor(e) {
+function flagsFor(p) {
   const out = [];
-  const wpm = e.active_ms > 0 ? e.words / (e.active_ms / 60000) : 0;
-  if (e.paste_blocked > 0) out.push(`<span class="flag">${e.paste_blocked} paste attempt${e.paste_blocked == 1 ? "" : "s"}</span>`);
-  if (e.words >= 50 && wpm > 45) out.push(`<span class="flag">Very fast typing</span>`);
-  if (e.words >= 100 && e.deletions < e.body.length * 0.02) out.push(`<span class="flag info">Very few corrections</span>`);
+  const wpm = p.active_ms > 0 ? p.words / (p.active_ms / 60000) : 0;
+  if (p.paste_blocked > 0) out.push(`<span class="flag">${p.paste_blocked} paste attempt${p.paste_blocked == 1 ? "" : "s"}</span>`);
+  if (p.words >= 50 && wpm > 45) out.push(`<span class="flag">Very fast typing</span>`);
+  if (p.words >= 100 && p.deletions < p.body.length * 0.02) out.push(`<span class="flag info">Very few corrections</span>`);
   return { html: out.join(""), wpm };
+}
+
+function teacherPiece(p) {
+  const f = flagsFor(p);
+  const status = p.submitted ? "Published" : p.words > 0 || p.title ? "Draft" : "Empty";
+  return `
+    <section class="t-piece" data-n="${p.n}">
+      <div class="t-piece-head">
+        <h4>${pieceName(p.n)}${p.title ? `: ${esc(p.title)}` : ""}</h4>
+        <span class="t-status st-${status.toLowerCase()}">${status}</span>
+        <span class="t-flags">${f.html}${p.votes ? `<span class="flag info">★ ${(+p.stars).toFixed(1)} · ${p.votes}</span>` : ""}</span>
+      </div>
+      <dl class="t-stats">
+        <div><dt>Words</dt><dd>${p.words}</dd></div>
+        <div><dt>Active writing time</dt><dd>${fmtDur(p.active_ms)}</dd></div>
+        <div><dt>Typing speed</dt><dd>${f.wpm ? Math.round(f.wpm) + " words/min" : "–"}</dd></div>
+        <div><dt>Characters typed</dt><dd>${p.keystrokes.toLocaleString("en")}</dd></div>
+        <div><dt>Characters deleted</dt><dd>${p.deletions.toLocaleString("en")}</dd></div>
+        <div><dt>Paste attempts blocked</dt><dd>${p.paste_blocked}</dd></div>
+        <div><dt>${p.submitted ? "Published" : "Last saved"}</dt><dd>${esc(fmtDate(p.submitted ? p.submitted_at : p.updated_at) || "–")}</dd></div>
+      </dl>
+      <div class="t-essay">${p.body ? paras(p.body) : `<p class="muted">Nothing written yet.</p>`}</div>
+      ${p.keystrokes ? `<div class="row"><button class="btn small ghost" type="button" data-t="replay">Replay the writing</button></div><div class="replay" hidden></div>` : ""}
+      <div class="t-notes">
+        <h4>Your notes</h4>
+        ${p.notes.map(x => `<div class="t-item"><div><p>${esc(x.body)}</p><small>${esc(fmtDate(x.at))} · ${x.public ? "Shown to everyone" : "Only the student sees this"}</small></div><div class="row"><button class="vis" type="button" data-t="note-vis" data-id="${x.id}" data-public="${x.public ? 1 : 0}">${x.public ? "Hide from readers" : "Show to everyone"}</button><button class="del" type="button" data-t="del-note" data-id="${x.id}">Delete</button></div></div>`).join("")}
+        <form class="t-noteform" data-form="note"><textarea rows="2" maxlength="2000" placeholder="Write a note about ${p.n === 0 ? "the introduction" : `essay ${p.n}`}" required aria-label="Note"></textarea>
+          <label class="vis-choice"><input type="checkbox" name="public"> Show this note to everyone on the published page</label>
+          <div class="row"><button class="btn small">Add note</button><p class="formerr" role="alert"></p></div></form>
+      </div>
+      ${p.n > 0 && p.submitted ? `<div class="t-comments"><h4>Reader comments</h4><div class="t-clist"><p class="muted">Loading…</p></div></div>` : ""}
+    </section>`;
 }
 
 async function renderTeacher(refresh) {
@@ -1495,72 +1675,60 @@ async function renderTeacher(refresh) {
       tbody.innerHTML = loginHTML(errText(e)); return;
     }
   }
-  const list = TOPICS.map(t => ({ t, e: tdata.essays.find(x => x.slug === t.slug) }));
-  const c = s => list.filter(r => (r.e.submitted ? "submitted" : r.e.words > 0 ? "writing" : "empty") === s).length;
+  const list = TOPICS.map(t => {
+    const w = tdata.writers.find(x => x.slug === t.slug) || { pieces: [], sessions: 0 };
+    return { t, w, pieces: w.pieces };
+  });
+  let published = 0, drafts = 0;
+  list.forEach(r => r.pieces.forEach(p => { if (p.n > 0 && p.submitted) published++; else if (p.n > 0 && p.words > 0) drafts++; }));
   tbody.innerHTML = `
     <div class="t-top">
       <div class="t-sum">
-        <div><b>${c("submitted")}</b><span>Published</span></div>
-        <div><b>${c("writing")}</b><span>Writing</span></div>
-        <div><b>${c("empty")}</b><span>Not started</span></div>
+        <div><b>${published}</b><span>Essays published</span></div>
+        <div><b>${drafts}</b><span>Essay drafts</span></div>
+        <div><b>${list.filter(r => r.pieces.some(p => p.n === 0 && p.submitted)).length}</b><span>Introductions</span></div>
       </div>
       <div class="row">
         <button class="btn small${tdata.locked ? "" : " ghost"}" type="button" data-t="lock">${tdata.locked ? "Open writing again" : "Close writing"}</button>
         <button class="btn small ghost" type="button" data-t="refresh">Refresh</button>
         <button class="btn small ghost" type="button" data-t="logout">Sign out</button>
       </div>
-      <p class="muted">${tdata.locked ? "Writing is closed. Students can read the site but can't type or edit." : "Writing is open. Students can type, submit and edit their essays at any time."} For each note you choose who sees it: everyone (under the published essay) or only the student.</p>
+      <p class="muted">${tdata.locked ? "Writing is closed. Students can read the site but can't type or edit." : "Writing is open. Each student can write an introduction and up to five essays, and edit them at any time."} For each note you choose who sees it: everyone on the published page, or only the student.</p>
     </div>
-    <div class="t-list">${list.map(({ t, e }) => {
-      const status = e.submitted ? "submitted" : e.words > 0 ? "writing" : "empty";
-      const f = flagsFor(e);
+    <div class="t-list">${list.map(({ t, w, pieces }) => {
+      const pubCount = pieces.filter(p => p.n > 0 && p.submitted).length;
+      const words = pieces.filter(p => p.n > 0).reduce((s, p) => s + p.words, 0);
+      const time = pieces.reduce((s, p) => s + p.active_ms, 0);
+      const pastes = pieces.reduce((s, p) => s + p.paste_blocked, 0);
+      const fast = pieces.some(p => flagsFor(p).html.includes("Very fast"));
+      const shown = pieces.filter(p => p.words > 0 || p.title || p.submitted || p.notes.length);
       return `
       <details class="t-row" data-slug="${t.slug}" style="--c:${t.color}"${tOpen.has(t.slug) ? " open" : ""}>
         <summary>
           <span class="t-name"><b>${pad(t.n)} ${esc(t.topic)}</b><small>${esc(t.name)}</small></span>
-          <span class="t-status st-${status}">${status === "submitted" ? "Published" : status === "writing" ? "Writing" : "Not started"}</span>
-          <span class="t-num">${e.words} words</span>
-          <span class="t-num">${fmtDur(e.active_ms)}</span>
-          <span class="t-flags">${f.html}${e.votes ? `<span class="flag info">★ ${(+e.stars).toFixed(1)} · ${e.votes}</span>` : ""}</span>
+          <span class="t-status ${pubCount ? "st-published" : shown.length ? "st-draft" : "st-empty"}">${pubCount ? `${pubCount} of ${ESSAYS} published` : shown.length ? "Writing" : "Not started"}</span>
+          <span class="t-num">${words} words</span>
+          <span class="t-num">${fmtDur(time)}</span>
+          <span class="t-flags">${pastes ? `<span class="flag">${pastes} paste attempt${pastes == 1 ? "" : "s"}</span>` : ""}${fast ? `<span class="flag">Very fast typing</span>` : ""}</span>
         </summary>
         <div class="t-detail">
-          <dl class="t-stats">
-            <div><dt>Active writing time</dt><dd>${fmtDur(e.active_ms)}</dd></div>
-            <div><dt>Typing speed</dt><dd>${f.wpm ? Math.round(f.wpm) + " words/min" : "–"}</dd></div>
-            <div><dt>Characters typed</dt><dd>${e.keystrokes.toLocaleString("en")}</dd></div>
-            <div><dt>Characters deleted</dt><dd>${e.deletions.toLocaleString("en")}</dd></div>
-            <div><dt>Final length</dt><dd>${(e.body || "").length.toLocaleString("en")} chars</dd></div>
-            <div><dt>Paste attempts blocked</dt><dd>${e.paste_blocked}</dd></div>
-            <div><dt>Writing sessions</dt><dd>${e.sessions}</dd></div>
-            <div><dt>${e.submitted ? "Submitted" : "Last saved"}</dt><dd>${esc(fmtDate(e.submitted ? e.submitted_at : e.updated_at) || "–")}</dd></div>
-          </dl>
-          <div class="t-essay">${e.body ? paras(e.body) : `<p class="muted">Nothing written yet.</p>`}</div>
-          <div class="row">
-            ${e.keystrokes ? `<button class="btn small ghost" type="button" data-t="replay">Replay the writing</button>` : ""}
-          </div>
-          <div class="replay" hidden></div>
-          <div class="t-notes">
-            <h4>Your notes to the student</h4>
-            ${e.notes.map(n => `<div class="t-item"><div><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))} · ${n.public ? "Shown to everyone" : "Only the student sees this"}</small></div><div class="row"><button class="vis" type="button" data-t="note-vis" data-id="${n.id}" data-public="${n.public ? 1 : 0}">${n.public ? "Hide from readers" : "Show to everyone"}</button><button class="del" type="button" data-t="del-note" data-id="${n.id}">Delete</button></div></div>`).join("")}
-            <form class="t-noteform" data-form="note"><textarea rows="3" maxlength="2000" placeholder="Write a note for ${esc(t.name)}" required></textarea>
-              <label class="vis-choice"><input type="checkbox" name="public"> Show this note to everyone under the published essay</label>
-              <div class="row"><button class="btn small">Add note</button><p class="formerr" role="alert"></p></div></form>
-          </div>
-          ${e.submitted ? `<div class="t-comments"><h4>Reader comments</h4><div class="t-clist"><p class="muted">Loading…</p></div></div>` : ""}
+          ${shown.length ? shown.map(teacherPiece).join("") : `<p class="muted">Nothing written yet.</p>`}
         </div>
       </details>`;
     }).join("")}</div>`;
   tbody.querySelectorAll(".t-row[open]").forEach(loadTeacherComments);
 }
 
-async function loadTeacherComments(row) {
-  const box = row.querySelector(".t-clist");
-  if (!box) return;
-  try {
-    const list = await rpc("get_comments", { p_slug: row.dataset.slug });
-    box.innerHTML = list.length ? list.map(c => `<div class="t-item"><div><p><b>${esc(c.name)}</b>: ${esc(c.body)}</p><small>${esc(fmtDate(c.at))}</small></div><button class="del" type="button" data-t="del-comment" data-id="${c.id}">Delete</button></div>`).join("")
-      : `<p class="muted">No comments yet.</p>`;
-  } catch (e) { box.innerHTML = `<p class="muted">${ERR.network}</p>`; }
+function loadTeacherComments(row) {
+  row.querySelectorAll(".t-piece").forEach(async sec => {
+    const box = sec.querySelector(".t-clist");
+    if (!box) return;
+    try {
+      const list = await rpc("get_comments", { p_slug: row.dataset.slug, p_n: +sec.dataset.n });
+      box.innerHTML = list.length ? list.map(c => `<div class="t-item"><div><p><b>${esc(c.name)}</b>: ${esc(c.body)}</p><small>${esc(fmtDate(c.at))}</small></div><button class="del" type="button" data-t="del-comment" data-id="${c.id}">Delete</button></div>`).join("")
+        : `<p class="muted">No comments yet.</p>`;
+    } catch (e) { box.innerHTML = `<p class="muted">${ERR.network}</p>`; }
+  });
 }
 
 tbody.addEventListener("toggle", e => {
@@ -1570,12 +1738,12 @@ tbody.addEventListener("toggle", e => {
   else tOpen.delete(row.dataset.slug);
 }, true);
 
-async function playReplay(row) {
-  const box = row.querySelector(".replay");
+async function playReplay(sec, slug) {
+  const box = sec.querySelector(".replay");
   box.hidden = false;
   box.innerHTML = `<p class="muted">Loading…</p>`;
   let ev;
-  try { ev = await rpc("teacher_replay", { p_code: tcode, p_slug: row.dataset.slug }); }
+  try { ev = await rpc("teacher_replay", { p_code: tcode, p_slug: slug, p_n: +sec.dataset.n }); }
   catch (e) { box.innerHTML = `<p class="muted">${errText(e)}</p>`; return; }
   if (!ev.length) { box.innerHTML = `<p class="muted">No typing recorded yet.</p>`; return; }
   const frames = []; let clock = 0, prev = ev[0][0];
@@ -1614,7 +1782,7 @@ async function playReplay(row) {
   };
   box.querySelector('[data-rp="speed"]').addEventListener("change", e => { rp.speed = +e.target.value; });
   box.querySelector('[data-rp="toggle"]').addEventListener("click", e => {
-    if (rp.i >= frames.length) { Object.assign(rp, { i: 0, text: "", vt: 0, caret: 0, playing: true }); }
+    if (rp.i >= frames.length) Object.assign(rp, { i: 0, text: "", vt: 0, caret: 0, playing: true });
     else rp.playing = !rp.playing;
     e.target.textContent = rp.playing ? "Pause" : "Play";
   });
@@ -1631,15 +1799,14 @@ function armed(btn) {
 }
 
 async function teacherAction(btn) {
-  const row = btn.closest(".t-row"), slug = row && row.dataset.slug, act = btn.dataset.t;
+  const row = btn.closest(".t-row"), sec = btn.closest(".t-piece"), slug = row && row.dataset.slug, act = btn.dataset.t;
   try {
     if (act === "lock") { btn.disabled = true; await rpc("teacher_set_lock", { p_code: tcode, p_locked: !tdata.locked }); loadFeed(); }
-    else if (act === "refresh") { /* falls through to the refresh below */ }
+    else if (act === "refresh") { /* refresh below */ }
     else if (act === "logout") { tcode = null; tdata = null; session.set("mksgt-teacher", null); renderTeacher(); return; }
-    else if (act === "replay") { playReplay(row); return; }
-    else if (act === "reopen") { if (!armed(btn)) return; await rpc("teacher_reopen", { p_code: tcode, p_slug: slug }); loadFeed(); }
+    else if (act === "replay") { playReplay(sec, slug); return; }
     else if (act === "note-vis") { btn.disabled = true; await rpc("teacher_set_note_public", { p_code: tcode, p_id: +btn.dataset.id, p_public: btn.dataset.public !== "1" }); loadFeed(); }
-    else if (act === "del-note") { if (!armed(btn)) return; await rpc("teacher_delete_note", { p_code: tcode, p_id: +btn.dataset.id }); }
+    else if (act === "del-note") { if (!armed(btn)) return; await rpc("teacher_delete_note", { p_code: tcode, p_id: +btn.dataset.id }); loadFeed(); }
     else if (act === "del-comment") { if (!armed(btn)) return; await rpc("teacher_delete_comment", { p_code: tcode, p_id: +btn.dataset.id }); loadTeacherComments(row); loadFeed(); return; }
     await renderTeacher(true);
   } catch (e) { btn.disabled = false; btn.textContent = errText(e); }
@@ -1652,25 +1819,25 @@ document.addEventListener("click", e => {
   const tb = e.target.closest("[data-t]");
   if (tb && !tview.hidden) { e.preventDefault(); teacherAction(tb); return; }
   const star = e.target.closest("[data-star]");
-  if (star && current) { vote(current, +star.dataset.star); return; }
+  if (star && current) { vote(current, star.closest(".comp"), +star.dataset.star); return; }
   const act = e.target.closest("[data-act]");
   if (!act || !current) return;
   const t = current, a = act.dataset.act;
-  if (a === "write") {
-    showCodeForm(t, "write");
-  } else if (a === "submit") {
-    document.getElementById("confirm").hidden = false;
-    document.getElementById("confirm").scrollIntoView({ block: "nearest", behavior: "smooth" });
-  } else if (a === "clear") {
-    clearEssay(act);
-  } else if (a === "done") {
-    const s = ed; ed = null;
-    Promise.resolve(save(s)).then(loadFeed).then(() => { if (current === t) renderSheet(t); });
+  if (a === "write") showCodeForm(t);
+  else if (a === "tab") switchPiece(t, +act.dataset.n);
+  else if (a === "submit") {
+    const c = document.getElementById("confirm");
+    c.hidden = false; c.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
+  else if (a === "cancel-submit") document.getElementById("confirm").hidden = true;
+  else if (a === "confirm-submit") submitPiece(t);
+  else if (a === "clear") clearPiece(t, act);
+  else if (a === "done") {
+    const s = ed;
+    if (!s) return;
+    ed = null;
     renderSheet(t);
-  } else if (a === "cancel-submit") {
-    document.getElementById("confirm").hidden = true;
-  } else if (a === "confirm-submit") {
-    submitEssay(t);
+    flush(s, s.p).then(loadFeed);
   }
 });
 
@@ -1681,7 +1848,7 @@ document.addEventListener("submit", async e => {
   const btn = form.querySelector("button");
   if (kind === "code" && current) {
     btn.disabled = true;
-    await openWithCode(current, form.querySelector("input").value.trim().toUpperCase(), form.dataset.purpose, form);
+    await openWithCode(current, form.querySelector("input").value.trim().toUpperCase(), form);
     if (btn.isConnected) btn.disabled = false;
   } else if (kind === "comment" && current) {
     postComment(current, form);
@@ -1692,11 +1859,13 @@ document.addEventListener("submit", async e => {
     await renderTeacher(true);
     if (tdata) session.set("mksgt-teacher", tcode);
   } else if (kind === "note") {
-    const row = form.closest(".t-row"), text = form.querySelector("textarea").value.trim();
+    const row = form.closest(".t-row"), sec = form.closest(".t-piece"), text = form.querySelector("textarea").value.trim();
     if (!text) return;
     btn.disabled = true;
-    try { await rpc("teacher_add_note", { p_code: tcode, p_slug: row.dataset.slug, p_body: text, p_public: form.querySelector('[name="public"]').checked }); await renderTeacher(true); loadFeed(); }
-    catch (err) { form.querySelector(".formerr").textContent = errText(err); btn.disabled = false; }
+    try {
+      await rpc("teacher_add_note", { p_code: tcode, p_slug: row.dataset.slug, p_n: +sec.dataset.n, p_body: text, p_public: form.querySelector('[name="public"]').checked });
+      await renderTeacher(true); loadFeed();
+    } catch (err) { form.querySelector(".formerr").textContent = errText(err); btn.disabled = false; }
   }
 });
 
