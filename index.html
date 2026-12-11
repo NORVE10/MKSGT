@@ -612,6 +612,22 @@ details.comments .cform { margin-top: 12px; }
 .st-published { color: var(--ok); } .st-draft { color: var(--bronze); }
 .t-detail { padding-top: 14px; }
 
+/* Intro video */
+.intro-video, .vid-play, .vid-live { width: 100%; max-width: 100%; max-height: 62svh; border-radius: 22px; background: #1F1A15; display: block; }
+.vid-live { transform: scaleX(-1); }
+.vid-stage { display: grid; gap: 12px; }
+.vid-empty { display: grid; place-items: center; height: 180px; border-radius: 22px; background: var(--sand); color: var(--ink-3); font-size: 15px; }
+.vid-ctrl { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.rec-time { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); }
+.rec-dot.on { background: #D33B2C; animation: pulse 1s ease-in-out infinite; }
+.vid-len { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.vid-len.bad { color: var(--warn); }
+.vid-bar { height: 8px; border-radius: 8px; background: var(--sand-deep); overflow: hidden; }
+.vid-bar i { display: block; height: 100%; width: 0; background: var(--c); transition: width .2s; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+
 /* ---------- Footer ---------- */
 .foot { border-top: 1px solid var(--line); background: var(--sand-deep); }
 .foot .inner {
@@ -747,7 +763,7 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
       <div class="head">
         <div>
           <h2 id="topics-h">Explore the topics.</h2>
-          <p>Each topic belongs to one student, who writes an introduction and up to five essays. Open a topic to read them.</p>
+          <p>Each topic belongs to one student, who records a short video introduction and writes up to five essays. Open a topic to see them.</p>
         </div>
         <span class="count">20 topics</span>
       </div>
@@ -955,6 +971,7 @@ function show(t, enter) {
 function hide() {
   if (sheet.hidden) return;
   leaveEditor();
+  stopCamera(); dropTake();
   sheet.hidden = true;
   current = null;
   root.classList.remove("is-sheet-open");
@@ -1089,7 +1106,7 @@ document.addEventListener("keydown", e => {
 // Swipe left or right on the open topic to move between topics
 let swipe = null;
 panel.addEventListener("pointerdown", e => {
-  if (e.pointerType !== "mouse" && !e.target.closest("textarea, input, button, .editor, .comments, .stars")) swipe = { x: e.clientX, y: e.clientY };
+  if (e.pointerType !== "mouse" && !e.target.closest("textarea, input, button, video, .editor, .comments, .stars")) swipe = { x: e.clientX, y: e.clientY };
 });
 panel.addEventListener("pointerup", e => {
   if (!swipe) return;
@@ -1106,6 +1123,11 @@ const API_KEY = "sb_publishable_7U36AWNFa2TECU8lA1rIQA__vOw249O";
 const ESSAYS = 5;
 const minWords = n => (n === 0 ? 20 : 200);
 const BIG_INSERT = 30;            // more characters than this arriving at once counts as a paste
+const STORAGE = "https://guejjawrdxkwprdubbco.supabase.co/storage/v1/object/";
+const ANON_JWT = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd1ZWpqYXdyZHhrd3ByZHViYmNvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5ODYwMDEsImV4cCI6MjExMjU2MjAwMX0._cJ1-yJNMAQQ9MSo1pD0hCWTO_9FkrMF-sI8F39jtVs";
+const MIN_SEC = 15, MAX_SEC = 90, MAX_MB = 30;
+const videoURL = path => STORAGE + "public/intros/" + path.split("/").map(encodeURIComponent).join("/");
+const fmtSec = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
 const INTRO_EXAMPLE = "Hi! My name is … I am a student at the INTERLINK-MKSGT preparation program. I am in Level 6. Here are some of my compositions under the theme of …. I hope you enjoy reading them, and remember to vote or leave a comment. Thank you!";
 
 async function rpc(fn, args = {}, keepalive = false) {
@@ -1150,6 +1172,9 @@ const ERR = {
   too_many: "This essay has reached the comment limit.",
   too_fast: "Some text arrived too fast and wasn't saved. Please type it.",
   network: "Couldn't reach the server. Check your connection and try again.",
+  bad_video: "The video didn't upload completely. Please try again.",
+  bad_length: `The video must be between ${MIN_SEC} seconds and 1½ minutes.`,
+  too_many_uploads: "You've uploaded a lot of videos today. Try again tomorrow.",
 };
 const errText = (e, n) => e && e.message === "too_short"
   ? `This needs at least ${minWords(n || 0)} words before it can be published.`
@@ -1215,12 +1240,13 @@ const notesHTML = (notes, title = "Teacher's notes") => notes && notes.length ? 
 function renderSheet(t) {
   if (ed && ed.slug === t.slug) { renderWorkspace(t); social.innerHTML = ""; return; }
   const intro = introOf(t.slug), essays = essaysOf(t.slug);
+  stopCamera();
   const writerBtn = locked ? "" : `<button class="linkbtn" type="button" data-act="write">Are you the writer? Write or edit with your code</button><div id="code-slot"></div>`;
-  if (intro) {
+  if (intro && intro.video) {
     zone.innerHTML = `
       <div class="intro">
-        <span class="eyebrow-s">About the writer</span>
-        <div class="intro-text">${paras(intro.body)}</div>
+        <span class="eyebrow-s">Meet the writer</span>
+        <video class="intro-video" controls playsinline preload="metadata" src="${esc(videoURL(intro.video))}"></video>
         ${notesHTML(intro.notes, "Teacher's comments")}
         ${writerBtn}
       </div>`;
@@ -1283,6 +1309,7 @@ function showCodeForm(t) {
 
 /* ----- Writer's workspace: an intro and five essays, typing only ----- */
 const newPiece = (n, src) => ({ n, title: src.title || "", last: src.body || "", submitted: !!src.submitted, notes: src.notes || [],
+  video: src.video || null, seconds: src.seconds || 0,
   keys: 0, dels: 0, paste: 0, ms: 0, events: [], lastInput: 0, timer: 0, firstDirty: 0, saving: false, dirty: false });
 
 async function openWithCode(t, code, form) {
@@ -1293,7 +1320,7 @@ async function openWithCode(t, code, form) {
     if (current !== t) return;
     const all = {};
     d.pieces.forEach(p => { all[p.n] = p; });
-    const first = all[0] && !all[0].body ? 0 : [1, 2, 3, 4, 5].find(n => !all[n].submitted) ?? 0;
+    const first = all[0] && !all[0].video ? 0 : [1, 2, 3, 4, 5].find(n => !all[n].submitted) ?? 1;
     ed = { slug: t.slug, code, all, p: newPiece(first, all[first]) };
     renderSheet(t);
     sheet.scrollTo({ top: zone.offsetTop - 20, behavior: "smooth" });
@@ -1304,14 +1331,22 @@ async function openWithCode(t, code, form) {
 
 function syncPiece() {          // copy the active piece back into the overview
   const p = ed.p, a = ed.all[p.n];
-  Object.assign(a, { title: p.title, body: p.last, words: countWords(p.last), submitted: p.submitted });
+  Object.assign(a, { title: p.title, body: p.last, words: countWords(p.last), submitted: p.submitted, video: p.video, seconds: p.seconds });
 }
 
 function renderWorkspace(t) {
   const p = ed.p;
   syncPiece();
-  const dot = n => { const a = ed.all[n]; return a.submitted ? "pub" : a.words > 0 || a.title ? "draft" : ""; };
+  const dot = n => { const a = ed.all[n]; return n === 0 ? (a.video ? "pub" : "") : a.submitted ? "pub" : a.words > 0 || a.title ? "draft" : ""; };
   const isIntro = p.n === 0;
+  const tabsHTML = `
+      <div class="tabs" role="tablist" aria-label="Your writing">${[0, 1, 2, 3, 4, 5].map(n => `
+        <button type="button" role="tab" class="tab${n === p.n ? " on" : ""}" aria-selected="${n === p.n}" data-act="tab" data-n="${n}">
+          <i class="dot ${dot(n)}"></i>${pieceName(n)}</button>`).join("")}
+      </div>
+      <p class="tab-key"><i class="dot pub"></i>Published <i class="dot draft"></i>Draft <i class="dot"></i>Empty</p>`;
+  if (isIntro) { renderIntroTab(t, tabsHTML); return; }
+  stopCamera();
   zone.innerHTML = `
     <div class="editor">
       <div class="tabs" role="tablist" aria-label="Your writing">${[0, 1, 2, 3, 4, 5].map(n => `
@@ -1320,14 +1355,9 @@ function renderWorkspace(t) {
       </div>
       <p class="tab-key"><i class="dot pub"></i>Published <i class="dot draft"></i>Draft <i class="dot"></i>Empty</p>
       ${notesHTML(p.notes)}
-      ${isIntro ? `
-        <div class="guide">
-          <h4>Introduce yourself</h4>
-          <p>This short paragraph is the first thing readers see on your page, above your essays. Say who you are, which program and level you are in, and the theme of your compositions. Then invite readers to vote and comment.</p>
-          <p class="example"><span>Example</span>${esc(INTRO_EXAMPLE)}</p>
-        </div>` : `
+
         <label class="title-label" for="ed-title">Title of essay ${p.n}</label>
-        <input id="ed-title" class="title-in" maxlength="120" placeholder="Write a title" autocomplete="off" value="${esc(p.title)}">`}
+        <input id="ed-title" class="title-in" maxlength="120" placeholder="Write a title" autocomplete="off" value="${esc(p.title)}">
       <div class="ed-head">
         <span class="pill"><i></i>${p.submitted ? `${pieceName(p.n)} · published` : `${pieceName(p.n)} · draft`}</span>
         <span class="save-state" id="save-state">Saved</span>
@@ -1356,6 +1386,179 @@ function renderWorkspace(t) {
 const actionsHTML = p => p.submitted
   ? `<span class="pub-mark">Published ✓</span>`
   : `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Publish</button>`;
+
+/* ----- Intro video: record here or choose a file, 15 s to 1½ min ----- */
+let cam = null;            // { stream, rec, chunks, start, timer }
+let take = null;           // { blob, url, seconds, type }
+function stopCamera() {
+  if (!cam) return;
+  clearInterval(cam.timer);
+  try { if (cam.rec && cam.rec.state !== "inactive") cam.rec.stop(); } catch (e) {}
+  cam.stream.getTracks().forEach(tr => tr.stop());
+  cam = null;
+}
+function dropTake() { if (take) { URL.revokeObjectURL(take.url); take = null; } }
+
+function renderIntroTab(t, tabsHTML) {
+  const p = ed.p;
+  zone.innerHTML = `
+    <div class="editor">
+      ${tabsHTML}
+      ${notesHTML(p.notes)}
+      <div class="guide">
+        <h4>Record a short video to introduce yourself</h4>
+        <p>Your video is the first thing readers see on your page, above your essays. Keep it between ${MIN_SEC} seconds and 1½ minutes. Say who you are, your program and level, and the theme of your essays. Then invite readers to vote and comment.</p>
+        <p class="example"><span>What you can say</span>${esc(INTRO_EXAMPLE)}</p>
+      </div>
+      <div class="vid-stage" id="vid-stage"></div>
+      <div class="vid-bar" id="vid-bar" hidden><i></i></div>
+      <p class="flash" id="flash" role="status" aria-live="polite"></p>
+      <div class="row ed-tools">
+        ${p.video ? `<button class="del" type="button" data-act="clear">Delete my video</button>` : "<span></span>"}
+        <button class="btn small ghost" type="button" data-act="done">Close and see my page</button>
+      </div>
+    </div>`;
+  drawStage();
+}
+
+function drawStage() {
+  const stage = document.getElementById("vid-stage");
+  if (!stage || !ed) return;
+  const p = ed.p;
+  if (cam) {
+    stage.innerHTML = `
+      <video class="vid-live" id="vid-live" autoplay muted playsinline></video>
+      <div class="vid-ctrl">
+        <span class="rec-time" id="rec-time"><i class="rec-dot"></i>${cam.rec ? "0:00" : "Ready"} / ${fmtSec(MAX_SEC)}</span>
+        <div class="row">
+          ${cam.rec ? `<button class="btn" type="button" data-act="rec-stop">Stop</button>`
+                    : `<button class="btn" type="button" data-act="rec-go">Start recording</button><button class="btn small ghost" type="button" data-act="rec-cancel">Cancel</button>`}
+        </div>
+      </div>`;
+    document.getElementById("vid-live").srcObject = cam.stream;
+    return;
+  }
+  if (take) {
+    const ok = take.seconds >= MIN_SEC && take.seconds <= MAX_SEC + 3;
+    stage.innerHTML = `
+      <video class="vid-play" controls playsinline src="${take.url}"></video>
+      <div class="vid-ctrl">
+        <span class="vid-len ${ok ? "" : "bad"}">${fmtSec(take.seconds)} long${ok ? "" : take.seconds < MIN_SEC ? ` · needs at least ${MIN_SEC} seconds` : " · 1½ minutes at most"}</span>
+        <div class="row">
+          <button class="btn" type="button" data-act="vid-upload"${ok ? "" : " disabled"}>Use this video</button>
+          <button class="btn small ghost" type="button" data-act="vid-discard">Try again</button>
+        </div>
+      </div>`;
+    return;
+  }
+  stage.innerHTML = `
+    ${p.video ? `<video class="vid-play" controls playsinline preload="metadata" src="${esc(videoURL(p.video))}"></video>
+      <p class="pub-mark">Published ✓ · ${fmtSec(p.seconds)} long. You can replace it any time.</p>`
+      : `<div class="vid-empty">No video yet.</div>`}
+    <div class="row">
+      <button class="btn" type="button" data-act="rec-open">${p.video ? "Record a new video" : "Record a video"}</button>
+      <label class="btn ghost file-btn">Choose a video<input type="file" accept="video/*" id="vid-file"></label>
+    </div>`;
+}
+
+async function openCamera() {
+  dropTake();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24, max: 30 } },
+      audio: { echoCancellation: true, noiseSuppression: true },
+    });
+    cam = { stream, rec: null, chunks: [], start: 0, timer: 0 };
+    drawStage();
+  } catch (e) {
+    flash("The camera couldn't open. Allow the camera and microphone for this site, or choose a video you already recorded.");
+  }
+}
+
+function startRecording() {
+  if (!cam) return;
+  const type = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"]
+    .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
+  let rec;
+  try { rec = new MediaRecorder(cam.stream, { mimeType: type || undefined, videoBitsPerSecond: 900000, audioBitsPerSecond: 64000 }); }
+  catch (e) { flash("This browser can't record video. Choose a video you already recorded instead."); return; }
+  cam.rec = rec; cam.chunks = [];
+  rec.ondataavailable = ev => { if (ev.data && ev.data.size) cam && cam.chunks.push(ev.data); };
+  rec.onstop = () => {
+    if (!cam) return;
+    const seconds = (Date.now() - cam.start) / 1000;
+    const blob = new Blob(cam.chunks, { type: (rec.mimeType || type || "video/mp4").split(";")[0] });
+    stopCamera();
+    take = { blob, url: URL.createObjectURL(blob), seconds, type: blob.type };
+    drawStage();
+  };
+  rec.start(1000);
+  cam.start = Date.now();
+  drawStage();
+  cam.timer = setInterval(() => {
+    const sec = (Date.now() - cam.start) / 1000, el = document.getElementById("rec-time");
+    if (el) el.innerHTML = `<i class="rec-dot on"></i>${fmtSec(sec)} / ${fmtSec(MAX_SEC)}`;
+    if (sec >= MAX_SEC) rec.stop();
+  }, 250);
+}
+
+function chooseFile(file) {
+  if (!file) return;
+  dropTake();
+  if (file.size > MAX_MB * 1024 * 1024) { flash(`That video is too big (more than ${MAX_MB} MB). Record it here instead; recordings here are much smaller.`); return; }
+  const url = URL.createObjectURL(file), v = document.createElement("video");
+  let done = false;
+  const finish = sec => {
+    if (done) return; done = true;
+    if (!isFinite(sec) || !sec) { URL.revokeObjectURL(url); flash("This video couldn't be read here. Please record it on this page instead."); return; }
+    take = { blob: file, url, seconds: sec, type: file.type || "video/mp4" };
+    drawStage();
+  };
+  v.preload = "metadata"; v.muted = true;
+  v.onloadedmetadata = () => finish(v.duration);
+  v.onerror = () => finish(NaN);
+  setTimeout(() => finish(v.duration), 8000);
+  v.src = url;
+}
+
+function uploadBlob(path, blob, type, onProgress) {
+  return new Promise((resolve, reject) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", STORAGE + "intros/" + path);
+    x.setRequestHeader("apikey", ANON_JWT);
+    x.setRequestHeader("Authorization", "Bearer " + ANON_JWT);
+    x.setRequestHeader("Content-Type", type);
+    x.upload.onprogress = e => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error("bad_video")));
+    x.onerror = () => reject(new Error("network"));
+    x.send(blob);
+  });
+}
+
+async function uploadTake(t, btn) {
+  const s = ed;
+  if (!s || !take) return;
+  btn.disabled = true;
+  const bar = document.getElementById("vid-bar");
+  try {
+    const type = /quicktime/.test(take.type) ? "video/quicktime" : /webm/.test(take.type) ? "video/webm" : "video/mp4";
+    const ext = { "video/quicktime": "mov", "video/webm": "webm", "video/mp4": "mp4" }[type];
+    const { token } = await rpc("student_upload_ticket", { p_slug: s.slug, p_code: s.code });
+    const path = `${s.slug}/${token}.${ext}`;
+    bar.hidden = false;
+    await uploadBlob(path, take.blob, type, f => { bar.firstElementChild.style.width = Math.round(f * 100) + "%"; });
+    const seconds = Math.min(take.seconds, MAX_SEC);
+    await rpc("student_set_video", { p_slug: s.slug, p_code: s.code, p_path: path, p_seconds: seconds });
+    Object.assign(s.p, { video: path, seconds, submitted: true });
+    dropTake();
+    if (ed === s && s.p.n === 0) { renderWorkspace(t); flash("Your video is published. Now write your essays from the tabs above.", true); }
+    loadFeed();
+  } catch (e) {
+    if (bar) bar.hidden = true;
+    btn.disabled = false;
+    flash(errText(e));
+  }
+}
 
 let flashTimer = 0;
 function flash(msg, ok = false) {
@@ -1416,6 +1619,7 @@ function bindEditor(ta) {
 function updateCount() {
   const p = ed.p, n = countWords(p.last);
   const num = document.getElementById("wc-num");
+  if (p.n === 0) return;
   if (!num) return;
   num.textContent = n;
   document.getElementById("wc-bar").style.width = Math.min(100, n / minWords(p.n) * 100) + "%";
@@ -1476,6 +1680,7 @@ async function flush(s, p) {
 }
 
 function leaveEditor() {
+  stopCamera();
   if (!ed) return;
   const s = ed, p = ed.p;
   ed = null;
@@ -1523,7 +1728,7 @@ async function clearPiece(t, btn) {
     clearTimeout(p.timer);
     await rpc("student_clear", { p_slug: s.slug, p_code: s.code, p_n: p.n });
     s.p = newPiece(p.n, { notes: p.notes });
-    if (ed === s) { renderWorkspace(t); flash(p.n === 0 ? "Your introduction was deleted." : `Essay ${p.n} was deleted. You can start again.`); }
+    if (ed === s) { renderWorkspace(t); flash(p.n === 0 ? "Your video was deleted." : `Essay ${p.n} was deleted. You can start again.`); }
     loadFeed();
   } catch (e) { btn.disabled = false; flash(errText(e, p.n)); }
 }
@@ -1634,6 +1839,18 @@ function flagsFor(p) {
 }
 
 function teacherPiece(p) {
+  if (p.n === 0) return `
+    <section class="t-piece" data-n="0">
+      <div class="t-piece-head"><h4>Video introduction</h4><span class="t-status ${p.video ? "st-published" : "st-empty"}">${p.video ? `Published · ${fmtSec(p.seconds)}` : "No video yet"}</span></div>
+      ${p.video ? `<video class="vid-play" controls playsinline preload="metadata" src="${esc(videoURL(p.video))}"></video>` : ""}
+      <div class="t-notes">
+        <h4>Your notes</h4>
+        ${p.notes.map(x => `<div class="t-item"><div><p>${esc(x.body)}</p><small>${esc(fmtDate(x.at))} · ${x.public ? "Shown to everyone" : "Only the student sees this"}</small></div><div class="row"><button class="vis" type="button" data-t="note-vis" data-id="${x.id}" data-public="${x.public ? 1 : 0}">${x.public ? "Hide from readers" : "Show to everyone"}</button><button class="del" type="button" data-t="del-note" data-id="${x.id}">Delete</button></div></div>`).join("")}
+        <form class="t-noteform" data-form="note"><textarea rows="2" maxlength="2000" placeholder="Write a note about the video" required aria-label="Note"></textarea>
+          <label class="vis-choice"><input type="checkbox" name="public"> Show this note to everyone on the published page</label>
+          <div class="row"><button class="btn small">Add note</button><p class="formerr" role="alert"></p></div></form>
+      </div>
+    </section>`;
   const f = flagsFor(p);
   const status = p.submitted ? "Published" : p.words > 0 || p.title ? "Draft" : "Empty";
   return `
@@ -1686,22 +1903,22 @@ async function renderTeacher(refresh) {
       <div class="t-sum">
         <div><b>${published}</b><span>Essays published</span></div>
         <div><b>${drafts}</b><span>Essay drafts</span></div>
-        <div><b>${list.filter(r => r.pieces.some(p => p.n === 0 && p.submitted)).length}</b><span>Introductions</span></div>
+        <div><b>${list.filter(r => r.pieces.some(p => p.n === 0 && p.video)).length}</b><span>Intro videos</span></div>
       </div>
       <div class="row">
         <button class="btn small${tdata.locked ? "" : " ghost"}" type="button" data-t="lock">${tdata.locked ? "Open writing again" : "Close writing"}</button>
         <button class="btn small ghost" type="button" data-t="refresh">Refresh</button>
         <button class="btn small ghost" type="button" data-t="logout">Sign out</button>
       </div>
-      <p class="muted">${tdata.locked ? "Writing is closed. Students can read the site but can't type or edit." : "Writing is open. Each student can write an introduction and up to five essays, and edit them at any time."} For each note you choose who sees it: everyone on the published page, or only the student.</p>
+      <p class="muted">${tdata.locked ? "Writing is closed. Students can read the site but can't type or edit." : "Writing is open. Each student can post a video introduction and up to five essays, and change them at any time."} For each note you choose who sees it: everyone on the published page, or only the student.</p>
     </div>
     <div class="t-list">${list.map(({ t, w, pieces }) => {
       const pubCount = pieces.filter(p => p.n > 0 && p.submitted).length;
       const words = pieces.filter(p => p.n > 0).reduce((s, p) => s + p.words, 0);
       const time = pieces.reduce((s, p) => s + p.active_ms, 0);
       const pastes = pieces.reduce((s, p) => s + p.paste_blocked, 0);
-      const fast = pieces.some(p => flagsFor(p).html.includes("Very fast"));
-      const shown = pieces.filter(p => p.words > 0 || p.title || p.submitted || p.notes.length);
+      const fast = pieces.some(p => p.n > 0 && flagsFor(p).html.includes("Very fast"));
+      const shown = pieces.filter(p => p.n === 0 ? p.video || p.notes.length : p.words > 0 || p.title || p.submitted || p.notes.length);
       return `
       <details class="t-row" data-slug="${t.slug}" style="--c:${t.color}"${tOpen.has(t.slug) ? " open" : ""}>
         <summary>
@@ -1832,6 +2049,12 @@ document.addEventListener("click", e => {
   else if (a === "cancel-submit") document.getElementById("confirm").hidden = true;
   else if (a === "confirm-submit") submitPiece(t);
   else if (a === "clear") clearPiece(t, act);
+  else if (a === "rec-open") openCamera();
+  else if (a === "rec-go") startRecording();
+  else if (a === "rec-stop") { if (cam && cam.rec) cam.rec.stop(); }
+  else if (a === "rec-cancel") { stopCamera(); drawStage(); }
+  else if (a === "vid-discard") { dropTake(); drawStage(); }
+  else if (a === "vid-upload") uploadTake(t, act);
   else if (a === "done") {
     const s = ed;
     if (!s) return;
@@ -1839,6 +2062,10 @@ document.addEventListener("click", e => {
     renderSheet(t);
     flush(s, s.p).then(loadFeed);
   }
+});
+
+document.addEventListener("change", e => {
+  if (e.target.id === "vid-file" && ed) chooseFile(e.target.files[0]);
 });
 
 document.addEventListener("submit", async e => {
