@@ -520,6 +520,7 @@ svg { display: block; }
 .t-item p { margin: 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .t-item small { display: block; font-size: 12px; color: var(--ink-3); }
 .t-noteform { display: grid; gap: 8px; }
+.ed-tools { justify-content: space-between; }
 .vis-choice { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--ink-2); }
 .vis-choice input { width: 18px; height: 18px; accent-color: var(--bronze); }
 .vis { flex: none; border: 0; background: none; cursor: pointer; font: 600 13px var(--font); color: var(--bronze); padding: 4px 2px; }
@@ -1081,6 +1082,7 @@ const ERR = {
   too_short: `Your essay needs at least ${MIN_WORDS} words. This change isn't saved yet.`,
   too_long: "This essay is too long to save.",
   not_published: "This essay isn't published yet.",
+  own_essay: "You can't rate your own essay.",
   slow_down: "Please wait a few seconds before posting again.",
   too_many: "This essay has reached the comment limit.",
   too_fast: "Some text arrived too fast and wasn't saved. Please type it.",
@@ -1177,14 +1179,14 @@ function showCodeForm(t, purpose) {
 async function openWithCode(t, code, purpose, form) {
   const err = form && form.querySelector(".formerr");
   try {
-    const d = await rpc("student_open", { p_slug: t.slug, p_code: code });
-    session.set("mksgt-code-" + t.slug, code);
+    const d = await rpc("student_open", { p_slug: t.slug, p_code: code, p_device: deviceId() });
+    local.set("mksgt-own-" + t.slug, "1");
+    local.set("mksgt-vote-" + t.slug, null);
     if (current !== t) return;
     ed = { submitted: !!d.submitted, slug: t.slug, code, last: d.body || "", keys: 0, dels: 0, paste: 0, ms: 0, events: [],
            lastInput: 0, timer: 0, firstDirty: 0, saving: false, dirty: false, notes: d.notes || [] };
     renderSheet(t);
   } catch (e) {
-    if (e.message === "bad_code") session.set("mksgt-code-" + t.slug, null);
     if (err) err.textContent = errText(e);
     else showCodeForm(t, purpose);
   }
@@ -1205,7 +1207,7 @@ function renderEditor(t) {
       <textarea id="ed" class="ed-area" aria-label="Your essay about ${esc(t.topic)}" placeholder="Start typing your essay about ${esc(t.topic)}…" spellcheck="true" autocapitalize="sentences"></textarea>
       <div class="ed-foot">
         <div class="wc"><b id="wc-num">0</b> / ${MIN_WORDS} words <small>at least</small><div class="wc-bar"><i id="wc-bar"></i></div></div>
-        ${ed.submitted ? `<button class="btn" type="button" data-act="done">Done</button>` : `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>`}
+        <span class="row" id="ed-actions">${ed.submitted ? `<button class="btn" type="button" data-act="done">Done</button>` : `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>`}</span>
       </div>
       <div class="confirm" id="confirm" hidden>
         <p>Submit your essay now? It will be published on the site. You can still edit it later.</p>
@@ -1213,6 +1215,7 @@ function renderEditor(t) {
       </div>
       <p class="ed-note"><b>Pasting is turned off.</b> Type your essay yourself. Your teacher can see how it was written.${ed.submitted ? " Your essay is published, so your changes appear on the site as you type. You can edit it any time." : " You can still edit it after you submit."}</p>
       <p class="flash" id="flash" role="status" aria-live="polite"></p>
+      <div class="row ed-tools"><button class="del" type="button" data-act="clear">Delete my essay</button><button class="linkbtn" type="button" data-act="done">Close without submitting</button></div>
     </div>`;
   const ta = document.getElementById("ed");
   ta.value = ed.last;
@@ -1290,11 +1293,12 @@ async function save(s, keepalive = false) {
   const state = () => document.getElementById("save-state");
   if (state() && ed === s) state().textContent = "Saving…";
   try {
-    await rpc("student_save", {
+    const r = await rpc("student_save", {
       p_slug: s.slug, p_code: s.code, p_body: s.last,
       p_keys: sent.keys, p_dels: sent.dels, p_paste: sent.paste, p_ms: sent.ms, p_events: s.events.slice(0, sent.n),
     }, keepalive);
     s.keys -= sent.keys; s.dels -= sent.dels; s.paste -= sent.paste; s.ms -= sent.ms; s.events.splice(0, sent.n);
+    if (s.submitted && r && r.submitted === false) { s.submitted = false; if (ed === s) toDraft(); }
     if (state() && ed === s) { state().textContent = "Saved"; state().classList.remove("bad"); }
   } catch (e) {
     s.dirty = true;
@@ -1303,6 +1307,30 @@ async function save(s, keepalive = false) {
     s.saving = false;
     if (s.dirty && ed === s) scheduleSave();
   }
+}
+
+// A published essay that drops under the minimum goes back to a draft until it is submitted again
+function toDraft() {
+  const pill = document.querySelector(".ed-head .pill");
+  if (pill && current) pill.innerHTML = `<i></i>Writing as ${esc(current.name)}`;
+  const acts = document.getElementById("ed-actions");
+  if (acts) acts.innerHTML = `<button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>`;
+  updateCount();
+  flash(`Your essay is under ${MIN_WORDS} words, so it's hidden from the site until you submit it again.`);
+  loadFeed();
+}
+
+async function clearEssay(btn) {
+  const s = ed;
+  if (!s || !armed(btn)) return;
+  btn.disabled = true;
+  try {
+    clearTimeout(s.timer);
+    await rpc("student_clear", { p_slug: s.slug, p_code: s.code });
+    Object.assign(s, { last: "", submitted: false, dirty: false, keys: 0, dels: 0, paste: 0, ms: 0, events: [] });
+    if (ed === s) { renderEditor(current); flash("Your essay was deleted. You can start again."); }
+    loadFeed();
+  } catch (e) { btn.disabled = false; flash(errText(e)); }
 }
 
 function leaveEditor() {
@@ -1349,12 +1377,13 @@ const rateText = (e, my) => (e.votes
 
 function renderSocial(t, e) {
   const my = +local.get("mksgt-vote-" + t.slug) || 0;
+  const own = local.get("mksgt-own-" + t.slug);
   social.innerHTML = `
     <section class="rate" aria-label="Rating">
       <h4>Rate this essay</h4>
-      <div class="stars" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(i =>
+      ${own ? `<p class="rate-info">${e.votes ? `${(+e.stars).toFixed(1)} average from ${e.votes} vote${e.votes == 1 ? "" : "s"}. ` : ""}You wrote this essay, so you can't rate it.</p>` : `<div class="stars" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(i =>
         `<button type="button" class="star${i <= my ? " on" : ""}" data-star="${i}" aria-label="${i} star${i > 1 ? "s" : ""}" aria-pressed="${i === my}">★</button>`).join("")}</div>
-      <p class="rate-info" id="rate-info">${rateText(e, my)}</p>
+      <p class="rate-info" id="rate-info">${rateText(e, my)}</p>`}
     </section>
     <section class="comments" aria-label="Comments">
       <h4>Comments</h4>
@@ -1623,11 +1652,12 @@ document.addEventListener("click", e => {
   if (!act || !current) return;
   const t = current, a = act.dataset.act;
   if (a === "write") {
-    const code = session.get("mksgt-code-" + t.slug);
-    if (code) openWithCode(t, code, "write"); else showCodeForm(t, "write");
+    showCodeForm(t, "write");
   } else if (a === "submit") {
     document.getElementById("confirm").hidden = false;
     document.getElementById("confirm").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } else if (a === "clear") {
+    clearEssay(act);
   } else if (a === "done") {
     const s = ed; ed = null;
     Promise.resolve(save(s)).then(loadFeed).then(() => { if (current === t) renderSheet(t); });
