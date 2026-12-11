@@ -1181,6 +1181,7 @@ async function openWithCode(t, code, purpose, form) {
   try {
     const d = await rpc("student_open", { p_slug: t.slug, p_code: code, p_device: deviceId() });
     local.set("mksgt-own-" + t.slug, "1");
+    ownMem.add(t.slug);
     local.set("mksgt-vote-" + t.slug, null);
     if (current !== t) return;
     ed = { submitted: !!d.submitted, slug: t.slug, code, last: d.body || "", keys: 0, dels: 0, paste: 0, ms: 0, events: [],
@@ -1363,13 +1364,16 @@ async function submitEssay(t) {
 }
 
 /* ----- Ratings and comments ----- */
+// Kept in memory too, so it stays the same even where the browser won't store it
+let memDevice = null;
+const ownMem = new Set();
 function deviceId() {
-  let id = local.get("mksgt-device");
+  let id = memDevice || local.get("mksgt-device");
   if (!id) {
     id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
     local.set("mksgt-device", id);
   }
-  return id;
+  return (memDevice = id);
 }
 const rateText = (e, my) => (e.votes
   ? `${(+e.stars).toFixed(1)} average from ${e.votes} vote${e.votes == 1 ? "" : "s"}`
@@ -1377,7 +1381,7 @@ const rateText = (e, my) => (e.votes
 
 function renderSocial(t, e) {
   const my = +local.get("mksgt-vote-" + t.slug) || 0;
-  const own = local.get("mksgt-own-" + t.slug);
+  const own = ownMem.has(t.slug) || local.get("mksgt-own-" + t.slug);
   social.innerHTML = `
     <section class="rate" aria-label="Rating">
       <h4>Rate this essay</h4>
@@ -1424,6 +1428,7 @@ async function vote(t, stars) {
     }
     renderBadges(); renderRanks();
   } catch (e) {
+    if (e.message === "own_essay") { ownMem.add(t.slug); local.set("mksgt-own-" + t.slug, "1"); if (current === t) renderSocial(t, feed[t.slug]); return; }
     const info = document.getElementById("rate-info"); if (info) info.textContent = errText(e);
   }
 }
