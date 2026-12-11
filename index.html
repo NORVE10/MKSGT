@@ -22,6 +22,9 @@
   --line: rgba(70, 52, 30, .12);
   --bronze: #8C6A45;    /* accent */
   --scrim: rgba(45, 34, 22, .32);
+  --line-strong: rgba(70, 52, 30, .22);
+  --warn: #A4452F;
+  --ok: #3F7A52;
   --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(.22, .8, .24, 1);
   --max: 1240px;
@@ -355,6 +358,196 @@ svg { display: block; }
 .pager span { font-size: 17px; font-weight: 600; letter-spacing: -.01em; transition: color .2s; }
 .swipe-hint { margin: -14px 0 0; text-align: center; font-size: 12px; color: var(--ink-3); }
 
+/* ---------- Writing, ratings, comments ---------- */
+.badge {
+  position: absolute; left: 16px; bottom: 16px;
+  height: 28px; padding: 0 11px; border-radius: 999px;
+  display: inline-flex; align-items: center;
+  font-size: 12.5px; font-weight: 650; letter-spacing: .01em; font-variant-numeric: tabular-nums;
+  background: rgba(251, 247, 240, .92); color: color-mix(in oklab, var(--c) 75%, var(--ink));
+  box-shadow: 0 1px 2px rgba(60, 40, 20, .08);
+}
+.badge.writing { color: var(--ink-2); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.btn.small { height: 38px; padding: 0 16px; font-size: 15px; }
+.btn[disabled] { opacity: .35; cursor: not-allowed; transform: none; }
+.btn { border: 0; cursor: pointer; font-family: inherit; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.muted { color: var(--ink-3); }
+.linkbtn {
+  justify-self: start; border: 0; background: none; padding: 0; cursor: pointer;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--bronze);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.btn-write { justify-self: start; margin-top: 10px; }
+.pill.pub i { animation: none; }
+
+.codeform { display: grid; gap: 10px; margin-top: 6px; padding: 18px; border-radius: 20px; background: var(--sand); max-width: 460px; }
+.codeform label { font-size: 15px; color: var(--ink-2); }
+.codeform input {
+  flex: 1 1 160px; min-width: 0; height: 46px; padding: 0 16px; border-radius: 14px;
+  border: 1.5px solid var(--line-strong); background: var(--cream); color: var(--ink);
+  font: 600 18px/1 var(--font); letter-spacing: .14em; text-transform: uppercase;
+}
+.codeform input:focus, .cform input:focus, .cform textarea:focus, .ed-area:focus, .t-noteform textarea:focus {
+  outline: none; border-color: var(--bronze); box-shadow: 0 0 0 4px rgba(140, 106, 69, .15);
+}
+.formerr { margin: 0; min-height: 1em; font-size: 14px; color: var(--warn); }
+
+.essay { display: grid; gap: 18px; }
+.essay-text { font-size: 19px; line-height: 1.65; color: var(--ink); max-width: 64ch; }
+.essay-text p { margin: 0 0 1em; }
+.essay-text p:last-child { margin-bottom: 0; }
+
+.notes { display: grid; gap: 10px; padding: 18px 20px; border-radius: 20px; background: color-mix(in oklab, var(--c) 9%, var(--cream)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c) 22%, transparent); }
+.notes h4, .rate h4, .comments h4, .t-detail h4 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.005em; }
+.note p { margin: 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; }
+.note small { font-size: 12px; color: var(--ink-3); }
+
+/* Editor */
+.editor { display: grid; gap: 14px; }
+.ed-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.save-state { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.save-state.bad { color: var(--warn); font-weight: 600; }
+.ed-area {
+  width: 100%; min-height: max(320px, 46svh); resize: vertical;
+  padding: 20px 22px; border-radius: 20px; border: 1.5px solid var(--line-strong);
+  background: #FFFDF9; color: var(--ink);
+  font: 400 18px/1.65 var(--font); -webkit-user-drag: none;
+}
+.ed-foot { display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+.wc { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 200px; flex: 1 1 200px; }
+.wc b { color: var(--ink); font-size: 17px; }
+.wc small { color: var(--ink-3); }
+.wc-bar { margin-top: 8px; height: 6px; border-radius: 6px; background: var(--sand-deep); overflow: hidden; max-width: 280px; }
+.wc-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--c); transition: width .3s var(--ease); }
+.ed-note { margin: 0; font-size: 14px; color: var(--ink-2); }
+.flash {
+  margin: 0; min-height: 0; padding: 0 14px; border-radius: 12px; font-size: 14px; font-weight: 600;
+  color: var(--warn); background: color-mix(in oklab, var(--warn) 10%, var(--cream));
+  max-height: 0; overflow: hidden; transition: max-height .3s var(--ease), padding .3s var(--ease);
+}
+.flash.show { max-height: 80px; padding: 10px 14px; }
+.confirm { display: grid; gap: 12px; padding: 18px; border-radius: 20px; background: var(--sand); }
+.confirm p { margin: 0; font-size: 16px; }
+
+/* Rating */
+.rate, .comments { display: grid; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
+.stars { display: flex; gap: 2px; width: max-content; }
+.star {
+  width: 44px; height: 44px; border: 0; background: none; cursor: pointer; padding: 0;
+  font-size: 32px; line-height: 1; color: var(--sand-deep);
+  transition: transform .25s var(--ease), color .2s;
+}
+.star.on { color: #D49A2A; }
+.star:active { transform: scale(.88); }
+.rate-info { margin: 0; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* Comments */
+.clist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.clist li { padding: 14px 16px; border-radius: 16px; background: var(--sand); }
+.clist li.cempty { background: none; padding: 0; color: var(--ink-3); font-size: 15px; }
+.chead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.chead b { font-size: 15px; }
+.chead small { font-size: 12px; color: var(--ink-3); }
+.clist p { margin: 4px 0 0; font-size: 16px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cform { display: grid; gap: 10px; }
+.cform input, .cform textarea, .t-noteform textarea {
+  width: 100%; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--line-strong);
+  background: var(--cream); color: var(--ink); font: 400 16px/1.45 var(--font); resize: vertical;
+}
+.cform input { max-width: 320px; }
+
+/* Top rated */
+.ranks { padding-block: 0 120px; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 760px; }
+.rank {
+  display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 14px;
+  padding: 14px 18px; border-radius: 20px; background: var(--cream); text-decoration: none;
+  box-shadow: 0 1px 2px rgba(60, 40, 20, .05);
+  transition: transform .4s var(--ease);
+}
+.rk { font-size: 22px; font-weight: 750; color: color-mix(in oklab, var(--c) 80%, var(--ink)); font-variant-numeric: tabular-nums; }
+.rt { display: grid; min-width: 0; }
+.rt b { font-size: 17px; letter-spacing: -.01em; }
+.rt small { font-size: 13px; color: var(--ink-3); }
+.rs { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: #B57E14; }
+.rs small { display: block; font-weight: 500; font-size: 12px; color: var(--ink-3); }
+.foot a { color: var(--ink); font-weight: 600; }
+
+/* Teacher dashboard */
+.tview {
+  position: fixed; inset: 0; z-index: 45; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--sand);
+  padding-block: max(20px, env(safe-area-inset-top, 0px)) max(40px, env(safe-area-inset-bottom, 0px));
+  animation: fade .3s ease both;
+}
+.t-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 12px 22px; }
+.t-head h2 { margin: 2px 0 0; font-size: clamp(32px, 5vw, 48px); font-weight: 750; letter-spacing: -.04em; line-height: 1.05; }
+.t-head .num { color: var(--bronze); }
+.t-close { position: static; flex: none; }
+.t-top { display: grid; gap: 14px; margin-bottom: 24px; }
+.t-sum { display: flex; gap: 10px; flex-wrap: wrap; }
+.t-sum div { padding: 12px 18px; border-radius: 16px; background: var(--cream); display: grid; min-width: 110px; }
+.t-sum b { font-size: 26px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.t-sum span { font-size: 13px; color: var(--ink-3); }
+.t-top p { margin: 0; font-size: 14px; }
+.t-list { display: grid; gap: 10px; }
+.t-row { border-radius: 20px; background: var(--cream); box-shadow: 0 1px 2px rgba(60, 40, 20, .05); overflow: hidden; }
+.t-row summary {
+  list-style: none; cursor: pointer; padding: 14px 18px;
+  display: grid; grid-template-columns: minmax(150px, 1.4fr) 110px 90px 80px minmax(0, 1.6fr); gap: 12px; align-items: center;
+}
+.t-row summary::-webkit-details-marker { display: none; }
+.t-name { display: grid; min-width: 0; }
+.t-name b { font-size: 16px; color: color-mix(in oklab, var(--c) 70%, var(--ink)); }
+.t-name small { font-size: 13px; color: var(--ink-2); }
+.t-status { font-size: 13px; font-weight: 650; }
+.st-submitted { color: var(--ok); } .st-writing { color: var(--bronze); } .st-empty { color: var(--ink-3); }
+.t-num { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.t-flags { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.flag { font-size: 12px; font-weight: 650; padding: 4px 9px; border-radius: 999px; background: color-mix(in oklab, var(--warn) 12%, var(--cream)); color: var(--warn); }
+.flag.info { background: var(--sand); color: var(--ink-2); }
+.t-detail { display: grid; gap: 18px; padding: 4px 18px 20px; border-top: 1px solid var(--line); }
+.t-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 0; }
+.t-stats div { padding: 10px 12px; border-radius: 14px; background: var(--sand); }
+.t-stats dt { font-size: 12px; color: var(--ink-3); }
+.t-stats dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.t-essay { font-size: 16px; line-height: 1.6; max-width: 70ch; }
+.t-essay p { margin: 0 0 .8em; }
+.t-notes, .t-comments { display: grid; gap: 10px; }
+.t-item { display: flex; justify-content: space-between; gap: 12px; align-items: start; padding: 10px 14px; border-radius: 14px; background: var(--sand); }
+.t-item p { margin: 0; font-size: 15px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-item small { display: block; font-size: 12px; color: var(--ink-3); }
+.t-noteform { display: grid; gap: 8px; }
+.del { flex: none; border: 0; background: none; cursor: pointer; font: 600 13px var(--font); color: var(--warn); padding: 4px 2px; }
+.replay { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: #FFFDF9; box-shadow: inset 0 0 0 1px var(--line); }
+.rp-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rp-bar select { height: 38px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--cream); font: inherit; padding: 0 8px; }
+.rp-progress { height: 5px; border-radius: 5px; background: var(--sand-deep); overflow: hidden; }
+.rp-progress i { display: block; height: 100%; width: 0; background: var(--c); }
+.rp-text { margin: 0; min-height: 120px; max-height: 420px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 16px/1.6 var(--font); }
+.rp-caret { display: inline-block; width: 2px; height: 1.1em; vertical-align: -.2em; background: var(--c); animation: pulse 1s steps(1) infinite; }
+
+@media (hover: hover) {
+  .stars:hover .star { color: #E3B04B; }
+  .stars .star:hover ~ .star { color: var(--sand-deep); }
+  .star:hover { transform: scale(1.12); }
+  .rank:hover { transform: translateX(4px); }
+  .linkbtn:hover, .del:hover { opacity: .75; }
+}
+@media (max-width: 760px) {
+  .t-row summary { grid-template-columns: 1fr auto; }
+  .t-row summary .t-num { display: none; }
+  .t-flags { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 639px) {
+  .essay-text { font-size: 17px; }
+  .ed-area { padding: 16px; font-size: 17px; }
+  .star { width: 42px; height: 42px; font-size: 30px; }
+  .ranks { padding-block: 0 96px; }
+}
+
 /* ---------- Footer ---------- */
 .foot { border-top: 1px solid var(--line); background: var(--sand-deep); }
 .foot .inner {
@@ -497,12 +690,23 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
       <div class="grid" id="grid"></div>
     </div>
   </section>
+  <section class="ranks gutter" id="ranks" aria-labelledby="ranks-h" hidden>
+    <div class="inner">
+      <div class="head">
+        <div>
+          <h2 id="ranks-h">Top rated.</h2>
+          <p>Readers rate each published essay from one to five stars.</p>
+        </div>
+      </div>
+      <ol class="rank-list" id="rank-list"></ol>
+    </div>
+  </section>
 </main>
 
 <footer class="foot gutter">
   <div class="inner">
     <span><strong>INTERLINK-MKSGT EPP LEVEL 6</strong> &nbsp;A class writing project in English</span>
-    <span>Pages for each topic are coming soon.</span>
+    <span>Essays appear here once their writers submit them. <a href="#teacher">Teacher</a></span>
   </div>
 </footer>
 
@@ -520,11 +724,7 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
       </div>
     </div>
     <div class="sheet-body">
-      <div class="soon-row">
-        <span class="pill"><i></i>In progress</span>
-        <h3 class="soon">Coming soon.</h3>
-        <p>This page is still being written. Check back soon to read it.</p>
-      </div>
+      <div id="zone"></div>
       <div class="writer">
         <div class="avatar" id="sheet-avatar" aria-hidden="true"></div>
         <div>
@@ -532,6 +732,7 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
           <div class="writer-name" id="sheet-name"></div>
         </div>
       </div>
+      <div id="social"></div>
       <nav class="pager" aria-label="More topics">
         <a id="prev" href="#"><small>Previous</small><span></span></a>
         <a id="next" href="#"><small>Next</small><span></span></a>
@@ -539,6 +740,18 @@ html[data-dir="prev"]::view-transition-new(topic) { animation: vt-in-left .5s cu
       <p class="swipe-hint">Swipe left or right for more topics</p>
     </div>
   </article>
+</div>
+
+<div class="tview gutter" id="tview" role="dialog" aria-modal="true" aria-labelledby="t-title" hidden>
+  <div class="inner">
+    <div class="t-head">
+      <div><span class="num">INTERLINK-MKSGT EPP LEVEL 6</span><h2 id="t-title">Teacher dashboard</h2></div>
+      <button class="close t-close" type="button" data-tclose aria-label="Close">
+        <svg viewBox="0 0 256 256" fill="currentColor"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></svg>
+      </button>
+    </div>
+    <div id="tbody"></div>
+  </div>
 </div>
 
 <script>
@@ -657,7 +870,9 @@ function fill(t) {
   const p = document.getElementById("prev"), n = document.getElementById("next");
   p.href = "#" + prev.slug; p.querySelector("span").textContent = "← " + prev.topic;
   n.href = "#" + next.slug; n.querySelector("span").textContent = next.topic + " →";
+  if (ed && ed.slug !== t.slug) leaveEditor();
   current = t;
+  renderSheet(t);
 }
 
 function show(t, enter) {
@@ -675,6 +890,7 @@ function show(t, enter) {
 
 function hide() {
   if (sheet.hidden) return;
+  leaveEditor();
   sheet.hidden = true;
   current = null;
   root.classList.remove("is-sheet-open");
@@ -768,7 +984,10 @@ function step(by) {
 }
 
 function route() {
-  const t = bySlug[decodeURIComponent(location.hash.slice(1))];
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "teacher") { openTeacher(); return; }
+  closeTeacher();
+  const t = bySlug[h];
   if (t) {
     if (current === t && !sheet.hidden) return;
     show(t, "fade");
@@ -795,7 +1014,9 @@ document.addEventListener("click", e => {
 });
 
 document.addEventListener("keydown", e => {
+  if (!tview.hidden) { if (e.key === "Escape" && !e.target.closest("input, textarea, select")) { setHash("", true); closeTeacher(); } return; }
   if (sheet.hidden) return;
+  if (e.target.closest && e.target.closest("input, textarea, select")) return;
   if (e.key === "Escape") close();
   else if (e.key === "ArrowRight") step(1);
   else if (e.key === "ArrowLeft") step(-1);
@@ -804,7 +1025,7 @@ document.addEventListener("keydown", e => {
 // Swipe left or right on the open topic to move between topics
 let swipe = null;
 panel.addEventListener("pointerdown", e => {
-  if (e.pointerType !== "mouse") swipe = { x: e.clientX, y: e.clientY };
+  if (e.pointerType !== "mouse" && !e.target.closest("textarea, input, button, .editor, .comments, .stars")) swipe = { x: e.clientX, y: e.clientY };
 });
 panel.addEventListener("pointerup", e => {
   if (!swipe) return;
@@ -813,6 +1034,645 @@ panel.addEventListener("pointerup", e => {
   if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
 });
 panel.addEventListener("pointercancel", () => { swipe = null; });
+
+/* ---------- Writing, ratings and comments (stored in Supabase) ---------- */
+const API = "https://guejjawrdxkwprdubbco.supabase.co/rest/v1/rpc/";
+const API_KEY = "sb_publishable_7U36AWNFa2TECU8lA1rIQA__vOw249O";
+const MIN_WORDS = 200, MAX_WORDS = 300;
+const BIG_INSERT = 30;            // more characters than this arriving at once counts as a paste
+
+async function rpc(fn, args = {}, keepalive = false) {
+  let res;
+  try {
+    res = await fetch(API + fn, {
+      method: "POST", keepalive,
+      headers: { apikey: API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(args),
+    });
+  } catch (e) { throw new Error("network"); }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && data.message) || "network");
+  return data;
+}
+const keep = kind => ({
+  get(k) { try { return window[kind].getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { v == null ? window[kind].removeItem(k) : window[kind].setItem(k, v); } catch (e) {} },
+});
+const session = keep("sessionStorage"), local = keep("localStorage");
+const countWords = s => (String(s).trim().match(/\S+/g) || []).length;
+const paras = s => String(s).split(/\n+/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("");
+const fmtDate = iso => {
+  const d = new Date(iso);
+  return isNaN(d) ? "" : d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " +
+    d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+};
+const fmtDur = ms => {
+  const m = Math.round(ms / 60000);
+  if (m < 1) return ms > 0 ? "under 1 min" : "0 min";
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+};
+const ERR = {
+  bad_code: "That code isn't right. Check it and try again.",
+  locked: "Writing is closed by the teacher.",
+  submitted: "This essay has already been submitted.",
+  too_short: `Your essay needs at least ${MIN_WORDS} words.`,
+  too_many_words: `The limit is ${MAX_WORDS} words.`,
+  too_long: "This essay is too long to save.",
+  not_published: "This essay isn't published yet.",
+  slow_down: "Please wait a few seconds before posting again.",
+  too_many: "This essay has reached the comment limit.",
+  too_fast: "Some text arrived too fast and wasn't saved. Please type it.",
+  network: "Couldn't reach the server. Check your connection and try again.",
+};
+const errText = e => ERR[e && e.message] || ERR.network;
+
+let feed = {}, locked = false, ed = null;
+const zone = document.getElementById("zone"), social = document.getElementById("social");
+
+async function loadFeed() {
+  try {
+    const d = await rpc("get_feed");
+    locked = !!d.locked;
+    feed = Object.fromEntries(d.essays.map(e => [e.slug, e]));
+    renderBadges(); renderRanks();
+    if (current && !sheet.hidden && !ed) renderSheet(current);
+  } catch (e) { /* the page still works read-only */ }
+}
+
+function renderBadges() {
+  let published = 0;
+  document.querySelectorAll(".card").forEach(card => {
+    const e = feed[card.getAttribute("href").slice(1)];
+    let b = card.querySelector(".badge");
+    if (!b) { b = document.createElement("span"); card.appendChild(b); }
+    if (!e || e.status === "empty") { b.hidden = true; return; }
+    if (e.status === "submitted") published++;
+    b.hidden = false;
+    b.className = "badge " + e.status;
+    b.textContent = e.status === "submitted" ? (e.votes ? `★ ${(+e.stars).toFixed(1)}` : "Published") : "Writing…";
+  });
+  document.querySelector(".topics .count").textContent = `${published} of ${TOPICS.length} published`;
+}
+
+function renderRanks() {
+  const rows = TOPICS.map(t => ({ t, e: feed[t.slug] }))
+    .filter(r => r.e && r.e.status === "submitted" && r.e.votes > 0)
+    .sort((a, b) => (b.e.stars - a.e.stars) || (b.e.votes - a.e.votes))
+    .slice(0, 10);
+  const sec = document.getElementById("ranks");
+  sec.hidden = !rows.length;
+  document.getElementById("rank-list").innerHTML = rows.map((r, i) => `
+    <li><a class="rank" href="#${r.t.slug}" style="--c:${r.t.color}">
+      <span class="rk">${i + 1}</span>
+      <span class="rt"><b>${esc(r.t.topic)}</b><small>${esc(r.t.name)}</small></span>
+      <span class="rs">★ ${(+r.e.stars).toFixed(1)}<small>${r.e.votes} vote${r.e.votes == 1 ? "" : "s"}</small></span>
+    </a></li>`).join("");
+}
+
+/* ----- The topic page ----- */
+function renderSheet(t) {
+  if (ed && ed.slug === t.slug) { renderEditor(t); social.innerHTML = ""; return; }
+  const e = feed[t.slug] || { status: "empty", words: 0 };
+  if (e.status === "submitted") {
+    zone.innerHTML = `
+      <div class="essay">
+        <span class="pill pub"><i></i>Published${e.submitted_at ? " " + esc(fmtDate(e.submitted_at)) : ""} · ${e.words} words</span>
+        <div class="essay-text">${paras(e.body || "")}</div>
+        <div id="notes-slot"></div>
+        <button class="linkbtn" type="button" data-act="notes">Are you the writer? See your teacher's notes</button>
+        <div id="code-slot"></div>
+      </div>`;
+    renderSocial(t, e);
+  } else {
+    const pill = locked ? "Writing is closed" : e.status === "writing" ? `Being written · ${e.words} words` : "Not started yet";
+    zone.innerHTML = `
+      <div class="soon-row">
+        <span class="pill"><i></i>${pill}</span>
+        <h3 class="soon">Coming soon.</h3>
+        <p>${e.status === "writing" ? "The writer is working on this essay. It appears here once it is submitted." : "This essay hasn't been started yet."}</p>
+        ${locked ? "" : `<button class="btn btn-write" type="button" data-act="write">${e.status === "writing" ? "Continue writing" : "Start writing"}</button>`}
+        <div id="code-slot"></div>
+      </div>`;
+    social.innerHTML = "";
+  }
+}
+
+function showCodeForm(t, purpose) {
+  const slot = document.getElementById("code-slot");
+  if (!slot) return;
+  slot.innerHTML = `
+    <form class="codeform" data-form="code" data-purpose="${purpose}">
+      <label for="code-in">Enter the writing code for <b>${esc(t.topic)}</b>. Your teacher gave it to you.</label>
+      <div class="row">
+        <input id="code-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" required>
+        <button class="btn small">Open</button>
+      </div>
+      <p class="formerr" role="alert"></p>
+    </form>`;
+  slot.querySelector("input").focus();
+}
+
+async function openWithCode(t, code, purpose, form) {
+  const err = form && form.querySelector(".formerr");
+  try {
+    const d = await rpc("student_open", { p_slug: t.slug, p_code: code });
+    session.set("mksgt-code-" + t.slug, code);
+    if (current !== t) return;
+    if (purpose === "notes" || d.submitted) {
+      if (d.submitted && purpose !== "notes") { await loadFeed(); }
+      const slot = document.getElementById("notes-slot");
+      if (slot) slot.innerHTML = d.notes.length ? notesHTML(d.notes) : `<p class="muted">Your teacher hasn't left notes yet.</p>`;
+      const cs = document.getElementById("code-slot"); if (cs) cs.innerHTML = "";
+      return;
+    }
+    ed = { slug: t.slug, code, last: d.body || "", keys: 0, dels: 0, paste: 0, ms: 0, events: [],
+           lastInput: 0, timer: 0, firstDirty: 0, saving: false, dirty: false, notes: d.notes || [] };
+    renderSheet(t);
+  } catch (e) {
+    if (e.message === "bad_code") session.set("mksgt-code-" + t.slug, null);
+    if (err) err.textContent = errText(e);
+    else showCodeForm(t, purpose);
+  }
+}
+
+const notesHTML = notes => `<div class="notes"><h4>Teacher's notes</h4>${notes.map(n =>
+  `<div class="note"><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))}</small></div>`).join("")}</div>`;
+
+/* ----- Editor: typing only ----- */
+function renderEditor(t) {
+  zone.innerHTML = `
+    <div class="editor">
+      ${ed.notes.length ? notesHTML(ed.notes) : ""}
+      <div class="ed-head">
+        <span class="pill"><i></i>Writing as ${esc(t.name)}</span>
+        <span class="save-state" id="save-state">Saved</span>
+      </div>
+      <textarea id="ed" class="ed-area" aria-label="Your essay about ${esc(t.topic)}" placeholder="Start typing your essay about ${esc(t.topic)}…" spellcheck="true" autocapitalize="sentences"></textarea>
+      <div class="ed-foot">
+        <div class="wc"><b id="wc-num">0</b> / ${MIN_WORDS} words <small>· ${MAX_WORDS} at most</small><div class="wc-bar"><i id="wc-bar"></i></div></div>
+        <button class="btn" type="button" id="submit-btn" data-act="submit" disabled>Submit essay</button>
+      </div>
+      <div class="confirm" id="confirm" hidden>
+        <p>Submit your essay now? After you submit, you can't edit it any more.</p>
+        <div class="row"><button class="btn small" type="button" data-act="confirm-submit">Submit</button><button class="btn small ghost" type="button" data-act="cancel-submit">Keep writing</button></div>
+      </div>
+      <p class="ed-note"><b>Pasting is turned off.</b> Type your essay yourself. Your teacher can see how it was written.</p>
+      <p class="flash" id="flash" role="status" aria-live="polite"></p>
+    </div>`;
+  const ta = document.getElementById("ed");
+  ta.value = ed.last;
+  bindEditor(ta);
+  updateCount();
+}
+
+let flashTimer = 0;
+function flash(msg) {
+  const f = document.getElementById("flash");
+  if (!f) return;
+  f.textContent = msg; f.classList.add("show");
+  clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => f.classList.remove("show"), 4000);
+}
+const blockPaste = e => {
+  e.preventDefault();
+  if (ed) ed.paste++;
+  flash("Pasting is turned off. Please type your essay yourself.");
+};
+
+function bindEditor(ta) {
+  ta.addEventListener("paste", blockPaste);
+  ta.addEventListener("drop", blockPaste);
+  ta.addEventListener("dragover", e => e.preventDefault());
+  ta.addEventListener("beforeinput", e => {
+    if (/^insertFrom(Paste|Drop|Yank)/.test(e.inputType) || (e.data && e.data.length > BIG_INSERT)) blockPaste(e);
+  });
+  ta.addEventListener("input", () => {
+    if (!ed) return;
+    const v = ta.value, old = ed.last;
+    let a = 0;
+    while (a < old.length && a < v.length && old[a] === v[a]) a++;
+    let b = 0;
+    while (b < old.length - a && b < v.length - a && old[old.length - 1 - b] === v[v.length - 1 - b]) b++;
+    const del = old.length - a - b, ins = v.slice(a, v.length - b);
+    if (ins.length > BIG_INSERT) {            // anything that slipped past the paste guards
+      ta.value = old; ta.setSelectionRange(a + del, a + del);
+      ed.paste++; flash("Pasting is turned off. Please type your essay yourself.");
+      return;
+    }
+    if (countWords(v) > MAX_WORDS && countWords(v) > countWords(old)) {
+      ta.value = old; ta.setSelectionRange(a, a);
+      flash(`${MAX_WORDS} words is the limit.`);
+      return;
+    }
+    const now = Date.now();
+    if (ed.lastInput && now - ed.lastInput < 60000) ed.ms += now - ed.lastInput;
+    ed.lastInput = now;
+    ed.keys += ins.length; ed.dels += del;
+    ed.events.push([now, a, del, ins]);
+    ed.last = v; ed.dirty = true;
+    updateCount(); scheduleSave();
+  });
+}
+
+function updateCount() {
+  const n = countWords(ed.last);
+  const num = document.getElementById("wc-num"), bar = document.getElementById("wc-bar"), btn = document.getElementById("submit-btn");
+  if (!num) return;
+  num.textContent = n;
+  bar.style.width = Math.min(100, n / MIN_WORDS * 100) + "%";
+  btn.disabled = n < MIN_WORDS || n > MAX_WORDS;
+  const st = document.getElementById("save-state");
+  if (st && ed.dirty && !ed.saving) { st.textContent = "Typing…"; st.classList.remove("bad"); }
+}
+
+function scheduleSave() {
+  clearTimeout(ed.timer);
+  if (!ed.firstDirty) ed.firstDirty = Date.now();
+  if (Date.now() - ed.firstDirty > 10000) { save(ed); return; }
+  const s = ed;
+  ed.timer = setTimeout(() => save(s), 1800);
+}
+
+async function save(s, keepalive = false) {
+  if (!s || !s.dirty || s.saving) return;
+  s.saving = true; s.dirty = false; s.firstDirty = 0;
+  const sent = { keys: s.keys, dels: s.dels, paste: s.paste, ms: s.ms, n: s.events.length };
+  const state = () => document.getElementById("save-state");
+  if (state() && ed === s) state().textContent = "Saving…";
+  try {
+    await rpc("student_save", {
+      p_slug: s.slug, p_code: s.code, p_body: s.last,
+      p_keys: sent.keys, p_dels: sent.dels, p_paste: sent.paste, p_ms: sent.ms, p_events: s.events.slice(0, sent.n),
+    }, keepalive);
+    s.keys -= sent.keys; s.dels -= sent.dels; s.paste -= sent.paste; s.ms -= sent.ms; s.events.splice(0, sent.n);
+    if (state() && ed === s) { state().textContent = "Saved"; state().classList.remove("bad"); }
+  } catch (e) {
+    s.dirty = true;
+    if (state() && ed === s) { state().textContent = errText(e); state().classList.add("bad"); }
+  } finally {
+    s.saving = false;
+    if (s.dirty && ed === s) scheduleSave();
+  }
+}
+
+function leaveEditor() {
+  if (!ed) return;
+  clearTimeout(ed.timer);
+  save(ed, true);
+  ed = null;
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && ed) save(ed, true); });
+window.addEventListener("pagehide", () => { if (ed) save(ed, true); });
+
+async function submitEssay(t) {
+  const s = ed;
+  if (!s) return;
+  const btn = document.querySelector('[data-act="confirm-submit"]');
+  if (btn) btn.disabled = true;
+  clearTimeout(s.timer);
+  for (let i = 0; i < 20 && s.saving; i++) await new Promise(r => setTimeout(r, 150));
+  await save(s);
+  if (s.dirty) { flash("Your latest text isn't saved yet. Try again in a moment."); if (btn) btn.disabled = false; return; }
+  try {
+    await rpc("student_submit", { p_slug: s.slug, p_code: s.code });
+    ed = null;
+    await loadFeed();
+    if (current === t) renderSheet(t);
+  } catch (e) {
+    flash(errText(e)); if (btn) btn.disabled = false;
+  }
+}
+
+/* ----- Ratings and comments ----- */
+function deviceId() {
+  let id = local.get("mksgt-device");
+  if (!id) {
+    id = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("");
+    local.set("mksgt-device", id);
+  }
+  return id;
+}
+const rateText = (e, my) => (e.votes
+  ? `${(+e.stars).toFixed(1)} average from ${e.votes} vote${e.votes == 1 ? "" : "s"}`
+  : "No votes yet. Be the first.") + (my ? ` · Your vote: ${my}` : "");
+
+function renderSocial(t, e) {
+  const my = +local.get("mksgt-vote-" + t.slug) || 0;
+  social.innerHTML = `
+    <section class="rate" aria-label="Rating">
+      <h4>Rate this essay</h4>
+      <div class="stars" role="group" aria-label="Your rating">${[1, 2, 3, 4, 5].map(i =>
+        `<button type="button" class="star${i <= my ? " on" : ""}" data-star="${i}" aria-label="${i} star${i > 1 ? "s" : ""}" aria-pressed="${i === my}">★</button>`).join("")}</div>
+      <p class="rate-info" id="rate-info">${rateText(e, my)}</p>
+    </section>
+    <section class="comments" aria-label="Comments">
+      <h4>Comments</h4>
+      <ol class="clist" id="clist"><li class="cempty">Loading comments…</li></ol>
+      <form class="cform" data-form="comment">
+        <input id="c-name" maxlength="40" placeholder="Your name" required autocomplete="name" value="${esc(local.get("mksgt-name") || "")}">
+        <textarea id="c-body" maxlength="800" rows="3" placeholder="Write a comment" required></textarea>
+        <div class="row"><button class="btn small">Post comment</button><p class="formerr" role="alert"></p></div>
+      </form>
+    </section>`;
+  loadComments(t);
+}
+
+const commentsHTML = list => list.length ? list.map(c => `
+  <li><div class="chead"><b>${esc(c.name)}</b><small>${esc(fmtDate(c.at))}</small></div><p>${esc(c.body)}</p></li>`).join("")
+  : `<li class="cempty">No comments yet.</li>`;
+
+async function loadComments(t) {
+  try {
+    const list = await rpc("get_comments", { p_slug: t.slug });
+    if (current === t && document.getElementById("clist")) document.getElementById("clist").innerHTML = commentsHTML(list);
+  } catch (e) {
+    const el = document.getElementById("clist");
+    if (el) el.innerHTML = `<li class="cempty">${ERR.network}</li>`;
+  }
+}
+
+async function vote(t, stars) {
+  try {
+    const r = await rpc("cast_vote", { p_slug: t.slug, p_device: deviceId(), p_stars: stars });
+    local.set("mksgt-vote-" + t.slug, String(stars));
+    Object.assign(feed[t.slug], { votes: r.votes, stars: r.stars });
+    if (current === t) {
+      document.querySelectorAll(".star").forEach(b => {
+        const i = +b.dataset.star; b.classList.toggle("on", i <= stars); b.setAttribute("aria-pressed", String(i === stars));
+      });
+      document.getElementById("rate-info").textContent = rateText(feed[t.slug], stars);
+    }
+    renderBadges(); renderRanks();
+  } catch (e) {
+    const info = document.getElementById("rate-info"); if (info) info.textContent = errText(e);
+  }
+}
+
+async function postComment(t, form) {
+  const name = form.querySelector("#c-name").value.trim(), body = form.querySelector("#c-body").value.trim();
+  const err = form.querySelector(".formerr"), btn = form.querySelector("button");
+  if (!name || !body) { err.textContent = "Write your name and a comment."; return; }
+  btn.disabled = true; err.textContent = "";
+  try {
+    const list = await rpc("add_comment", { p_slug: t.slug, p_name: name, p_body: body });
+    local.set("mksgt-name", name);
+    form.querySelector("#c-body").value = "";
+    if (current === t) document.getElementById("clist").innerHTML = commentsHTML(list);
+    if (feed[t.slug]) feed[t.slug].comments = list.length;
+  } catch (e) { err.textContent = errText(e); }
+  btn.disabled = false;
+}
+
+/* ----- Teacher dashboard (#teacher) ----- */
+const tview = document.getElementById("tview"), tbody = document.getElementById("tbody");
+let tcode = session.get("mksgt-teacher"), tdata = null;
+const tOpen = new Set();
+
+function openTeacher() {
+  if (!sheet.hidden) { leaveEditor(); hide(); }
+  if (tview.hidden) {
+    tview.hidden = false;
+    root.classList.add("is-sheet-open");
+    root.style.overflow = "hidden";
+  }
+  renderTeacher(true);
+}
+function closeTeacher() {
+  if (tview.hidden) return;
+  tview.hidden = true;
+  root.classList.remove("is-sheet-open");
+  root.style.overflow = "";
+}
+
+const loginHTML = (msg = "") => `
+  <form class="codeform" data-form="teacher">
+    <label for="tcode-in">Enter the teacher code to see every essay, how it was written, and to leave notes.</label>
+    <div class="row"><input id="tcode-in" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" required><button class="btn small">Sign in</button></div>
+    <p class="formerr" role="alert">${esc(msg)}</p>
+  </form>`;
+
+function flagsFor(e) {
+  const out = [];
+  const wpm = e.active_ms > 0 ? e.words / (e.active_ms / 60000) : 0;
+  if (e.paste_blocked > 0) out.push(`<span class="flag">${e.paste_blocked} paste attempt${e.paste_blocked == 1 ? "" : "s"}</span>`);
+  if (e.words >= 50 && wpm > 45) out.push(`<span class="flag">Very fast typing</span>`);
+  if (e.words >= 100 && e.deletions < e.body.length * 0.02) out.push(`<span class="flag info">Very few corrections</span>`);
+  return { html: out.join(""), wpm };
+}
+
+async function renderTeacher(refresh) {
+  if (!tcode) { tbody.innerHTML = loginHTML(); return; }
+  if (refresh || !tdata) {
+    if (!tdata) tbody.innerHTML = `<p class="muted">Loading…</p>`;
+    try { tdata = await rpc("teacher_overview", { p_code: tcode }); }
+    catch (e) {
+      if (e.message === "bad_code") { tcode = null; session.set("mksgt-teacher", null); }
+      tbody.innerHTML = loginHTML(errText(e)); return;
+    }
+  }
+  const list = TOPICS.map(t => ({ t, e: tdata.essays.find(x => x.slug === t.slug) }));
+  const c = s => list.filter(r => (r.e.submitted ? "submitted" : r.e.words > 0 ? "writing" : "empty") === s).length;
+  tbody.innerHTML = `
+    <div class="t-top">
+      <div class="t-sum">
+        <div><b>${c("submitted")}</b><span>Published</span></div>
+        <div><b>${c("writing")}</b><span>Writing</span></div>
+        <div><b>${c("empty")}</b><span>Not started</span></div>
+      </div>
+      <div class="row">
+        <button class="btn small${tdata.locked ? "" : " ghost"}" type="button" data-t="lock">${tdata.locked ? "Open writing again" : "Close writing"}</button>
+        <button class="btn small ghost" type="button" data-t="refresh">Refresh</button>
+        <button class="btn small ghost" type="button" data-t="logout">Sign out</button>
+      </div>
+      <p class="muted">${tdata.locked ? "Writing is closed. Students can read the site but can't type or submit." : "Writing is open. Students can type and submit."} Notes you leave are shown only to the student who wrote the essay.</p>
+    </div>
+    <div class="t-list">${list.map(({ t, e }) => {
+      const status = e.submitted ? "submitted" : e.words > 0 ? "writing" : "empty";
+      const f = flagsFor(e);
+      return `
+      <details class="t-row" data-slug="${t.slug}" style="--c:${t.color}"${tOpen.has(t.slug) ? " open" : ""}>
+        <summary>
+          <span class="t-name"><b>${pad(t.n)} ${esc(t.topic)}</b><small>${esc(t.name)}</small></span>
+          <span class="t-status st-${status}">${status === "submitted" ? "Published" : status === "writing" ? "Writing" : "Not started"}</span>
+          <span class="t-num">${e.words} words</span>
+          <span class="t-num">${fmtDur(e.active_ms)}</span>
+          <span class="t-flags">${f.html}${e.votes ? `<span class="flag info">★ ${(+e.stars).toFixed(1)} · ${e.votes}</span>` : ""}</span>
+        </summary>
+        <div class="t-detail">
+          <dl class="t-stats">
+            <div><dt>Active writing time</dt><dd>${fmtDur(e.active_ms)}</dd></div>
+            <div><dt>Typing speed</dt><dd>${f.wpm ? Math.round(f.wpm) + " words/min" : "–"}</dd></div>
+            <div><dt>Characters typed</dt><dd>${e.keystrokes.toLocaleString("en")}</dd></div>
+            <div><dt>Characters deleted</dt><dd>${e.deletions.toLocaleString("en")}</dd></div>
+            <div><dt>Final length</dt><dd>${(e.body || "").length.toLocaleString("en")} chars</dd></div>
+            <div><dt>Paste attempts blocked</dt><dd>${e.paste_blocked}</dd></div>
+            <div><dt>Writing sessions</dt><dd>${e.sessions}</dd></div>
+            <div><dt>${e.submitted ? "Submitted" : "Last saved"}</dt><dd>${esc(fmtDate(e.submitted ? e.submitted_at : e.updated_at) || "–")}</dd></div>
+          </dl>
+          <div class="t-essay">${e.body ? paras(e.body) : `<p class="muted">Nothing written yet.</p>`}</div>
+          <div class="row">
+            ${e.keystrokes ? `<button class="btn small ghost" type="button" data-t="replay">Replay the writing</button>` : ""}
+            ${e.submitted ? `<button class="btn small ghost" type="button" data-t="reopen">Let the student edit again</button>` : ""}
+          </div>
+          <div class="replay" hidden></div>
+          <div class="t-notes">
+            <h4>Your notes to the student</h4>
+            ${e.notes.map(n => `<div class="t-item"><div><p>${esc(n.body)}</p><small>${esc(fmtDate(n.at))}</small></div><button class="del" type="button" data-t="del-note" data-id="${n.id}">Delete</button></div>`).join("")}
+            <form class="t-noteform" data-form="note"><textarea rows="3" maxlength="2000" placeholder="Write a note for ${esc(t.name)}" required></textarea><div class="row"><button class="btn small">Add note</button><p class="formerr" role="alert"></p></div></form>
+          </div>
+          ${e.submitted ? `<div class="t-comments"><h4>Reader comments</h4><div class="t-clist"><p class="muted">Loading…</p></div></div>` : ""}
+        </div>
+      </details>`;
+    }).join("")}</div>`;
+  tbody.querySelectorAll(".t-row[open]").forEach(loadTeacherComments);
+}
+
+async function loadTeacherComments(row) {
+  const box = row.querySelector(".t-clist");
+  if (!box) return;
+  try {
+    const list = await rpc("get_comments", { p_slug: row.dataset.slug });
+    box.innerHTML = list.length ? list.map(c => `<div class="t-item"><div><p><b>${esc(c.name)}</b>: ${esc(c.body)}</p><small>${esc(fmtDate(c.at))}</small></div><button class="del" type="button" data-t="del-comment" data-id="${c.id}">Delete</button></div>`).join("")
+      : `<p class="muted">No comments yet.</p>`;
+  } catch (e) { box.innerHTML = `<p class="muted">${ERR.network}</p>`; }
+}
+
+tbody.addEventListener("toggle", e => {
+  const row = e.target;
+  if (!row.classList || !row.classList.contains("t-row")) return;
+  if (row.open) { tOpen.add(row.dataset.slug); loadTeacherComments(row); }
+  else tOpen.delete(row.dataset.slug);
+}, true);
+
+async function playReplay(row) {
+  const box = row.querySelector(".replay");
+  box.hidden = false;
+  box.innerHTML = `<p class="muted">Loading…</p>`;
+  let ev;
+  try { ev = await rpc("teacher_replay", { p_code: tcode, p_slug: row.dataset.slug }); }
+  catch (e) { box.innerHTML = `<p class="muted">${errText(e)}</p>`; return; }
+  if (!ev.length) { box.innerHTML = `<p class="muted">No typing recorded yet.</p>`; return; }
+  const frames = []; let clock = 0, prev = ev[0][0];
+  for (const [ts, at, del, ins] of ev) { clock += Math.min(Math.max(ts - prev, 0), 1500); prev = ts; frames.push({ clock, ts, at, del, ins }); }
+  box.innerHTML = `
+    <div class="rp-bar">
+      <button class="btn small ghost" type="button" data-rp="toggle">Pause</button>
+      <label>Speed <select data-rp="speed"><option value="1">1×</option><option value="4" selected>4×</option><option value="16">16×</option><option value="64">64×</option></select></label>
+      <span class="rp-time"></span>
+    </div>
+    <div class="rp-progress"><i></i></div>
+    <pre class="rp-text"></pre>`;
+  const out = box.querySelector(".rp-text"), bar = box.querySelector(".rp-progress i"), time = box.querySelector(".rp-time");
+  const rp = box._rp = { i: 0, text: "", vt: 0, last: 0, playing: true, speed: 4, caret: 0 };
+  const draw = () => {
+    out.innerHTML = esc(rp.text.slice(0, rp.caret)) + `<span class="rp-caret"></span>` + esc(rp.text.slice(rp.caret));
+    bar.style.width = (rp.i / frames.length * 100) + "%";
+    const f = frames[Math.max(0, rp.i - 1)];
+    time.textContent = new Date(f.ts).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  };
+  const tick = now => {
+    if (!box.isConnected || box._rp !== rp || tview.hidden) return;
+    if (rp.playing) {
+      rp.vt += Math.min(now - (rp.last || now), 100) * rp.speed;
+      let changed = false;
+      while (rp.i < frames.length && frames[rp.i].clock <= rp.vt) {
+        const f = frames[rp.i++];
+        rp.text = rp.text.slice(0, f.at) + f.ins + rp.text.slice(f.at + f.del);
+        rp.caret = f.at + f.ins.length; changed = true;
+      }
+      if (changed) { draw(); out.scrollTop = out.scrollHeight; }
+      if (rp.i >= frames.length) { rp.playing = false; box.querySelector('[data-rp="toggle"]').textContent = "Replay again"; }
+    }
+    rp.last = now;
+    requestAnimationFrame(tick);
+  };
+  box.querySelector('[data-rp="speed"]').addEventListener("change", e => { rp.speed = +e.target.value; });
+  box.querySelector('[data-rp="toggle"]').addEventListener("click", e => {
+    if (rp.i >= frames.length) { Object.assign(rp, { i: 0, text: "", vt: 0, caret: 0, playing: true }); }
+    else rp.playing = !rp.playing;
+    e.target.textContent = rp.playing ? "Pause" : "Play";
+  });
+  draw();
+  requestAnimationFrame(tick);
+}
+
+// Two taps to delete, so nothing goes by accident
+function armed(btn) {
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = "1"; const label = btn.textContent; btn.textContent = "Tap again to delete";
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = label; } }, 3000);
+  return false;
+}
+
+async function teacherAction(btn) {
+  const row = btn.closest(".t-row"), slug = row && row.dataset.slug, act = btn.dataset.t;
+  try {
+    if (act === "lock") { btn.disabled = true; await rpc("teacher_set_lock", { p_code: tcode, p_locked: !tdata.locked }); loadFeed(); }
+    else if (act === "refresh") { /* falls through to the refresh below */ }
+    else if (act === "logout") { tcode = null; tdata = null; session.set("mksgt-teacher", null); renderTeacher(); return; }
+    else if (act === "replay") { playReplay(row); return; }
+    else if (act === "reopen") { if (!armed(btn)) return; await rpc("teacher_reopen", { p_code: tcode, p_slug: slug }); loadFeed(); }
+    else if (act === "del-note") { if (!armed(btn)) return; await rpc("teacher_delete_note", { p_code: tcode, p_id: +btn.dataset.id }); }
+    else if (act === "del-comment") { if (!armed(btn)) return; await rpc("teacher_delete_comment", { p_code: tcode, p_id: +btn.dataset.id }); loadTeacherComments(row); loadFeed(); return; }
+    await renderTeacher(true);
+  } catch (e) { btn.disabled = false; btn.textContent = errText(e); }
+}
+
+/* ----- Wiring ----- */
+document.addEventListener("click", e => {
+  const tclose = e.target.closest("[data-tclose]");
+  if (tclose) { e.preventDefault(); setHash("", true); closeTeacher(); return; }
+  const tb = e.target.closest("[data-t]");
+  if (tb && !tview.hidden) { e.preventDefault(); teacherAction(tb); return; }
+  const star = e.target.closest("[data-star]");
+  if (star && current) { vote(current, +star.dataset.star); return; }
+  const act = e.target.closest("[data-act]");
+  if (!act || !current) return;
+  const t = current, a = act.dataset.act;
+  if (a === "write") {
+    const code = session.get("mksgt-code-" + t.slug);
+    if (code) openWithCode(t, code, "write"); else showCodeForm(t, "write");
+  } else if (a === "notes") {
+    const code = session.get("mksgt-code-" + t.slug);
+    if (code) openWithCode(t, code, "notes"); else showCodeForm(t, "notes");
+  } else if (a === "submit") {
+    document.getElementById("confirm").hidden = false;
+    document.getElementById("confirm").scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } else if (a === "cancel-submit") {
+    document.getElementById("confirm").hidden = true;
+  } else if (a === "confirm-submit") {
+    submitEssay(t);
+  }
+});
+
+document.addEventListener("submit", async e => {
+  const form = e.target, kind = form.dataset.form;
+  if (!kind) return;
+  e.preventDefault();
+  const btn = form.querySelector("button");
+  if (kind === "code" && current) {
+    btn.disabled = true;
+    await openWithCode(current, form.querySelector("input").value.trim().toUpperCase(), form.dataset.purpose, form);
+    if (btn.isConnected) btn.disabled = false;
+  } else if (kind === "comment" && current) {
+    postComment(current, form);
+  } else if (kind === "teacher") {
+    tcode = form.querySelector("input").value.trim().toUpperCase();
+    btn.disabled = true;
+    tdata = null;
+    await renderTeacher(true);
+    if (tdata) session.set("mksgt-teacher", tcode);
+  } else if (kind === "note") {
+    const row = form.closest(".t-row"), text = form.querySelector("textarea").value.trim();
+    if (!text) return;
+    btn.disabled = true;
+    try { await rpc("teacher_add_note", { p_code: tcode, p_slug: row.dataset.slug, p_body: text }); await renderTeacher(true); }
+    catch (err) { form.querySelector(".formerr").textContent = errText(err); btn.disabled = false; }
+  }
+});
+
+loadFeed();
+setInterval(() => { if (document.visibilityState === "visible" && !ed) loadFeed(); }, 60000);
 
 window.addEventListener("hashchange", route);
 route();
